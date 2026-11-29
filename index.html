@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Study Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  startup: { typeset: false }
+};
+</script>
+<script defer src="vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><span class="mark">ΦΔ</span><span>Physics Study Notebook</span></a>
+  <nav class="crumbs" id="crumbs"></nav>
+</header>
+<main id="app"><p class="loading">Loading…</p></main>
+
+<aside class="tools" id="tools" hidden role="toolbar" aria-label="Pen tools">
+  <button class="tb on" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Pen</span></button>
+  <button class="tb" data-tool="erase" title="Eraser"><svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Stroke eraser</span></button>
+  <button class="tb" data-tool="area" title="Area eraser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Area eraser</span></button>
+  <hr>
+  <button class="sw on" data-color="0" style="background:#1b2333" aria-label="Black"></button>
+  <button class="sw" data-color="1" style="background:#1f5fbf" aria-label="Blue"></button>
+  <button class="sw" data-color="2" style="background:#d2452b" aria-label="Red"></button>
+  <button class="sw" data-color="3" style="background:#178a5b" aria-label="Green"></button>
+  <hr>
+  <button class="tb sz" data-size="0" title="Thin"><i style="height:2px"></i><span>Thin</span></button>
+  <button class="tb sz on" data-size="1" title="Medium"><i style="height:4px"></i><span>Medium</span></button>
+  <button class="tb sz" data-size="2" title="Thick"><i style="height:7px"></i><span>Thick</span></button>
+  <hr>
+  <button class="tb" data-act="undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button>
+  <button class="tb" data-act="redo" title="Redo"><svg viewBox="0 0 24 24"><path d="M15 4l5 5-5 5M20 9H10a6 6 0 000 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button>
+  <button class="tb" data-act="clear" title="Clear all"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Clear</span></button>
+  <hr>
+  <button class="tb" data-act="full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+  <span class="st" aria-live="polite">Ready</span>
+</aside>
+
+<div class="backbox" id="backBox"></div>
+
+<div id="pop" class="pop" hidden role="dialog" aria-modal="false" aria-labelledby="popTitle">
+  <div class="popcard">
+    <div class="pophead"><strong id="popTitle"></strong><button class="x" id="popClose" aria-label="Close">×</button></div>
+    <div class="popmath" id="popMath"></div>
+    <p class="popdesc" id="popDesc"></p>
+    <button class="btn primary" id="popGo">Go to related page</button>
+  </div>
+</div>
+
+<!-- Course content: each new chapter adds lines here; old lines stay unchanged. -->
+<script src="app.js"></script>
+<script src="content/p201-21.js"></script>
+<script src="content/p201-21-q.js"></script>
+<script src="content/p201-22.js"></script>
+<script src="content/p201-22-q.js"></script>
+<script src="content/p201-23.js"></script>
+<script src="content/p201-23-q.js"></script>
+<script src="content/p201-24.js"></script>
+<script src="content/p201-24-q.js"></script>
+<script src="content/p201-25.js"></script>
+<script src="content/p201-25-q.js"></script>
+<script src="content/p201-26.js"></script>
+<script src="content/p201-26-q.js"></script>
+<script src="content/p201-27.js"></script>
+<script src="content/p201-27-q.js"></script>
+<script src="content/p201-28.js"></script>
+<script src="content/p201-28-q.js"></script>
+<script src="content/p201-29.js"></script>
+<script src="content/p201-29-q.js"></script>
+<script src="content/p201-30.js"></script>
+<script src="content/p201-30-q.js"></script>
+<script src="content/p221-1.js"></script>
+<script src="content/p221-1-q.js"></script>
+<script src="content/p221-2.js"></script>
+<script src="content/p221-2-q.js"></script>
+<script src="content/p221-3.js"></script>
+<script src="content/p221-3-q.js"></script>
+<script src="content/p221-4.js"></script>
+<script src="content/p221-4-q.js"></script>
+<script src="content/p221-5.js"></script>
+<script src="content/p221-5-q.js"></script>
+<script src="content/p221-6.js"></script>
+<script src="content/p221-6-q.js"></script>
+<script>SITE.start();</script>
+</body>
+</html>
