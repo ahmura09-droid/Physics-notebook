@@ -346,9 +346,13 @@ function toggleFull() {
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
 function Pad(sheet, area, cv, pid) {
-  const ctx = cv.getContext('2d');
-  const overlay = !area;            // theory pages: no grid area; events come from the page so links and finger scrolling still work
-  const host = overlay ? sheet : cv;
+  // Low-latency canvas: it covers only the visible screen (not the whole page), so each frame is cheap.
+  let ctx = null;
+  try { ctx = cv.getContext('2d', { desynchronized: true }); } catch (_) {}
+  if (!ctx) ctx = cv.getContext('2d');
+  const overlay = !area;            // theory pages: no grid area
+  const host = sheet;               // events come from the page, so links and finger scrolling still work
+  let ox = 0, oy = 0, vw = 0, vh = 0, sheetH = 0;
   const st = tools.querySelector('.st');
   document.body.classList.add('has-tools'); tools.hidden = false;
   const state = decode(store('pad:' + pid));
@@ -372,27 +376,48 @@ function Pad(sheet, area, cv, pid) {
       area.style.height = (state.h * scale) + 'px';
       area.style.backgroundSize = (39 * scale) + 'px ' + (39 * scale) + 'px';
     }
-    const H = sheet.scrollHeight;
+    sheetH = sheet.scrollHeight;
     dpr = window.devicePixelRatio || 1;
-    cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    vw = window.innerWidth; vh = window.innerHeight;
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    const cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     redraw();
+  }
+  function origin() { const r = sheet.getBoundingClientRect(); ox = r.left; oy = r.top; }
+  function setXf() { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+  function bbox(s) {
+    if (s.bb && s.bb[4] === s.p.length) return s.bb;
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const p = s.p;
+    for (let i = 0; i < p.length; i += 3) { if (p[i] < a) a = p[i]; if (p[i] > c) c = p[i]; if (p[i + 1] < b) b = p[i + 1]; if (p[i + 1] > d) d = p[i + 1]; }
+    return (s.bb = [a - 30, b - 30, c + 30, d + 30, p.length]);
   }
   function seg(s, i) {
     const p = s.p;
     ctx.strokeStyle = COLORS[s.c] || COLORS[0];
-    ctx.lineWidth = sw(SIZES[s.w] || 3.6, (p[i + 2] + p[i + 5]) / 2) * scale;
-    ctx.beginPath(); ctx.moveTo(p[i] * scale, p[i + 1] * scale); ctx.lineTo(p[i + 3] * scale, p[i + 4] * scale); ctx.stroke();
+    ctx.lineWidth = sw(SIZES[s.w] || 3.6, (p[i + 2] + p[i + 5]) / 2);
+    ctx.beginPath(); ctx.moveTo(p[i], p[i + 1]); ctx.lineTo(p[i + 3], p[i + 4]); ctx.stroke();
   }
   function drawStroke(s) {
-    if (s.p.length === 3) { ctx.fillStyle = COLORS[s.c]; ctx.beginPath(); ctx.arc(s.p[0] * scale, s.p[1] * scale, sw(SIZES[s.w], s.p[2]) * scale / 2, 0, 7); ctx.fill(); return; }
+    if (s.p.length === 3) { ctx.fillStyle = COLORS[s.c]; ctx.beginPath(); ctx.arc(s.p[0], s.p[1], sw(SIZES[s.w], s.p[2]) / 2, 0, 7); ctx.fill(); return; }
     for (let i = 0; i + 5 < s.p.length; i += 3) seg(s, i);
   }
   function redraw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    state.strokes.forEach(drawStroke);
+    if (dead) return;
+    origin();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    // keep ink inside the page area, and draw only strokes that are on screen
+    const L = Math.max(0, ox), T = Math.max(0, oy), Rr = Math.min(vw, ox + sheet.clientWidth), B = Math.min(vh, oy + sheetH);
+    ctx.save(); ctx.beginPath(); ctx.rect(L * dpr, T * dpr, Math.max(0, Rr - L) * dpr, Math.max(0, B - T) * dpr); ctx.clip();
+    setXf();
+    const y0 = -oy / scale, y1 = (vh - oy) / scale;
+    for (const s of state.strokes) { const b = bbox(s); if (b[3] >= y0 && b[1] <= y1) drawStroke(s); }
+    if (cur) drawStroke(cur);
+    ctx.restore(); setXf();
   }
-  function pt(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale, e.pointerType === 'mouse' ? 0.5 : (e.pressure || 0.5)]; }
+  let scrollRaf = 0;
+  function onScroll() { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; redraw(); }); }
+  function pt(e) { return [(e.clientX - ox) / scale, (e.clientY - oy) / scale, e.pointerType === 'mouse' ? 0.5 : (e.pressure || 0.5)]; }
   // S Pen side button (or the eraser end of a stylus): Chrome reports it as buttons 2 (barrel) or 32 (eraser), button 2 or 5
   function penButton(e) { return e.pointerType === 'pen' && (((e.buttons & 2) || (e.buttons & 32)) || e.button === 2 || e.button === 5); }
   function canDraw(e) { return e.pointerType === 'pen' || e.pointerType === 'mouse'; }
@@ -427,26 +452,32 @@ function Pad(sheet, area, cv, pid) {
   function drawRing(x, y) {
     if (!erasing || erasing.mode !== 'area') return;
     ctx.save(); ctx.strokeStyle = 'rgba(239,125,98,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.arc(x * scale, y * scale, AREA_R[size] * scale, 0, 7); ctx.stroke(); ctx.restore();
+    ctx.lineWidth = 1.5 / scale; ctx.setLineDash([4 / scale, 3 / scale]); ctx.beginPath(); ctx.arc(x, y, AREA_R[size], 0, 7); ctx.stroke(); ctx.restore();
   }
   function down(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (!canDraw(e) || activeId !== null) return;
-    if (overlay && e.target.closest && e.target.closest('a,button,input,textarea,select')) return;
+    if (e.target.closest && e.target.closest('a,button,input,textarea,select')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     activeId = e.pointerId; touchedSinceOpen = true;
     try { host.setPointerCapture(e.pointerId); } catch (_) {}
     const btnErase = penButton(e);
+    origin(); setXf();
     const [x, y, p] = pt(e);
     if (tool !== 'pen' || btnErase) { erasing = { mode: tool === 'area' ? 'area' : (tool === 'erase' ? 'stroke' : lastEraser), before: state.strokes.slice(), changed: false }; eraseAt(x, y); return; }
     cur = { c: color, w: size, p: [x, y, p] };
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   }
+  const RAW = 'onpointerrawupdate' in window;   // Chrome: pen samples without waiting for the next frame
   function move(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (e.pointerId !== activeId) return;
     e.preventDefault();
+    if (RAW && e.type === 'pointermove') return;
+    ink(e);
+  }
+  function ink(e) {
+    if (e.pointerId !== activeId) return;
     if (cur && penButton(e)) {   // pen button pressed in the middle of a stroke: drop the stroke and erase instead
       cur = null; redraw();
       erasing = { mode: tool === 'area' ? 'area' : lastEraser, before: state.strokes.slice(), changed: false };
@@ -461,6 +492,9 @@ function Pad(sheet, area, cv, pid) {
       cur.p.push(x, y, p); seg(cur, cur.p.length - 6);
     }
   }
+  if (RAW) host.addEventListener('pointerrawupdate', ink);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', resize);
   function up(e) {
     if (e.pointerId !== activeId) return;
     activeId = null;
@@ -501,7 +535,7 @@ function Pad(sheet, area, cv, pid) {
     else if (op.t === 'more') state.h += 600;
     undo.push(op); if (op.t === 'more') resize(); else redraw(); changed();
   }
-  function setTool(t) { tool = t; if (t !== 'pen') lastEraser = t === 'area' ? 'area' : 'stroke'; tools.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x.dataset.tool === t)); cv.classList.toggle('erase', t !== 'pen'); }
+  function setTool(t) { tool = t; if (t !== 'pen') lastEraser = t === 'area' ? 'area' : 'stroke'; tools.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x.dataset.tool === t)); host.classList.toggle('inkerase', t !== 'pen'); }
   function onTools(e) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tool) setTool(b.dataset.tool);
@@ -543,7 +577,7 @@ function Pad(sheet, area, cv, pid) {
     }
   });
   return { destroy() {
-    dead = true; ro.disconnect(); window.removeEventListener('typeset', resize); tools.removeEventListener('click', onTools);
+    dead = true; host.classList.remove('inkerase'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
     tools.hidden = true; document.body.classList.remove('has-tools');
     if (saveTimer) { clearTimeout(saveTimer); cloudSave(pid, localT, encode(state)); }
   } };
