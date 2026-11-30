@@ -95,9 +95,9 @@ function viewChapter(ch, target) {
   document.title = c.code + ' · ' + ch.id + ' ' + ch.title;
   app.innerHTML = chapterTitleBar(ch, 'k') +
     '<nav class="toc">' + ch.sections.map(s => '<a href="#' + ch.course + '-' + ch.id + '-' + s.id + '">' + esc(s.title) + '</a>').join('') + '</nav>' +
-    '<div class="inksheet" id="sheet">' +
+    '<div class="inkfit"><div class="inksheet" id="sheet">' +
     ch.sections.map(s => '<section class="sec" id="sec-' + s.id + '"><h2>' + esc(s.title) + '</h2>' + (s.pages ? '<div class="pg">Book pp. ' + esc(s.pages) + '</div>' : '') + fmt(s.html, ch.course) + '</section>').join('') +
-    '<canvas class="ink" id="ink"></canvas></div>' +
+    '<canvas class="ink" id="ink"></canvas></div></div>' +
     '<div class="navrow"><a class="btn primary" href="#' + ch.course + '-' + ch.id + '-problems">Go to problems</a></div>';
   typeset(app);
   curPad = Pad(document.getElementById('sheet'), null, document.getElementById('ink'), 'k-' + ch.course + '-' + ch.id);
@@ -147,12 +147,12 @@ function viewProblem(ch, n) {
     '<div class="qbar"><span class="tag">' + esc(ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
       (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(ch.pfx + prev.n) + '</a> ' : '') +
       (next ? '<a class="btn" href="' + link(next) + '">' + esc(ch.pfx + next.n) + ' ›</a>' : '') + '</span></div>' +
-    '<div class="sheet" id="sheet">' +
+    '<div class="inkfit"><div class="sheet" id="sheet">' +
       '<div class="qtext"><span class="qn">' + esc(ch.pfx + p.n) + '</span>' + fmt(p.q, ch.course) +
         (p.fig ? '<img class="qfig" alt="Figure for problem ' + esc(ch.pfx + p.n) + '" src="figs/' + ch.course + '/' + esc(p.fig) + '">' : '') + '</div>' +
       '<div class="padarea" id="padarea"></div>' +
       '<canvas class="ink" id="ink"></canvas>' +
-    '</div>' +
+    '</div></div>' +
     '<div class="padmore"><button class="btn" id="padMore">Add space below</button></div>' +
     '<p class="padhint">Write anywhere on the question or the grid with the S Pen. The line gets thicker the harder you press. Your hand can rest on the screen, and a finger swipe scrolls the page without drawing. Hold the pen button to erase.</p>' +
     '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button></div>' +
@@ -345,10 +345,14 @@ function toggleFull() {
   } catch (e) { /* the frame may refuse real full screen; the page still switches to its full-screen layout */ }
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
+const LAYOUT_W = 780;   // fixed layout width (CSS px) of pages you can write on
 function Pad(sheet, area, cv, pid) {
   // Low-latency canvas: it covers only the visible screen (not the whole page), so each frame is cheap.
   // (No 'desynchronized' mode: on Android Chrome it went blank in full screen and was slower as an installed app.)
   const ctx = cv.getContext('2d');
+  document.body.appendChild(cv);    // the canvas covers the screen; it must not sit inside the scaled page
+  const fit = sheet.parentElement;  // the page is laid out at a fixed width and scaled to fit, so text never rewraps and notes stay in place
+  let k = 1;
   const overlay = !area;            // theory pages: no grid area
   const host = sheet;               // events come from the page, so links and finger scrolling still work
   let ox = 0, oy = 0, vw = 0, vh = 0, sheetH = 0;
@@ -369,13 +373,18 @@ function Pad(sheet, area, cv, pid) {
   }
   function sw(base, p) { return base * (0.28 + 1.45 * Math.max(0.03, Math.min(1, p))); }
   function resize() {
-    const W = sheet.clientWidth; if (!W) return;
-    scale = W / 1000;
+    const avail = fit.clientWidth; if (!avail) return;
+    const ls = LAYOUT_W / 1000;      // layout units
     if (area) {
-      area.style.height = (state.h * scale) + 'px';
-      area.style.backgroundSize = (39 * scale) + 'px ' + (39 * scale) + 'px';
+      area.style.height = (state.h * ls) + 'px';
+      area.style.backgroundSize = (39 * ls) + 'px ' + (39 * ls) + 'px';
     }
-    sheetH = sheet.scrollHeight;
+    k = avail / LAYOUT_W;
+    sheet.style.transform = 'scale(' + k + ')';
+    const hh = Math.ceil(sheet.offsetHeight * k) + 'px';
+    if (fit.style.height !== hh) fit.style.height = hh;
+    scale = ls * k;                  // screen pixels per stroke unit
+    sheetH = sheet.offsetHeight * k;
     dpr = window.devicePixelRatio || 1;
     vw = window.innerWidth; vh = window.innerHeight;
     cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
@@ -406,7 +415,7 @@ function Pad(sheet, area, cv, pid) {
     origin();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     // keep ink inside the page area, and draw only strokes that are on screen
-    const L = Math.max(0, ox), T = Math.max(0, oy), Rr = Math.min(vw, ox + sheet.clientWidth), B = Math.min(vh, oy + sheetH);
+    const L = Math.max(0, ox), T = Math.max(0, oy), Rr = Math.min(vw, ox + LAYOUT_W * k), B = Math.min(vh, oy + sheetH);
     ctx.save(); ctx.beginPath(); ctx.rect(L * dpr, T * dpr, Math.max(0, Rr - L) * dpr, Math.max(0, B - T) * dpr); ctx.clip();
     setXf();
     const y0 = -oy / scale, y1 = (vh - oy) / scale;
@@ -543,8 +552,19 @@ function Pad(sheet, area, cv, pid) {
     if (b.dataset.act === 'full') toggleFull();
     if (b.dataset.act === 'undo') doUndo();
     if (b.dataset.act === 'redo') doRedo();
-    if (b.dataset.act === 'clear' && state.strokes.length) { undo.push({ t: 'clear', list: state.strokes.slice() }); redo.length = 0; state.strokes = []; redraw(); changed(); st.textContent = 'Cleared (Undo brings it back)'; }
+    if (b.dataset.act === 'clear' && state.strokes.length) askClear();
   }
+  function askClear() {
+    const box = document.createElement('div'); box.className = 'confirm';
+    box.innerHTML = '<div class="confirmcard" role="alertdialog" aria-label="Clear all notes?"><p><b>Delete all notes on this page?</b></p><p>You can still bring them back with Undo.</p><div class="confirmbtns"><button class="btn" data-a="no">No</button><button class="btn danger" data-a="yes">Yes, delete</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]'); if (!a && e.target !== box) return;
+      box.remove();
+      if (a && a.dataset.a === 'yes' && !dead) doClear();
+    });
+  }
+  function doClear() { undo.push({ t: 'clear', list: state.strokes.slice() }); redo.length = 0; state.strokes = []; redraw(); changed(); st.textContent = 'Cleared (Undo brings it back)'; }
   tools.addEventListener('click', onTools);
   setTool('pen');
   const moreBtn = document.getElementById('padMore');
@@ -563,7 +583,7 @@ function Pad(sheet, area, cv, pid) {
     }, 900);
   }
   const ro = new ResizeObserver(() => resize());
-  ro.observe(sheet); if (sheet.querySelector('.qtext')) ro.observe(sheet.querySelector('.qtext'));
+  ro.observe(sheet); ro.observe(fit);
   window.addEventListener('typeset', resize);
   resize();
   st.textContent = state.strokes.length ? 'Your writing is loaded' : 'Ready';
@@ -576,7 +596,7 @@ function Pad(sheet, area, cv, pid) {
     }
   });
   return { destroy() {
-    dead = true; host.classList.remove('inkerase'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
+    dead = true; host.classList.remove('inkerase'); cv.remove(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
     tools.hidden = true; document.body.classList.remove('has-tools');
     if (saveTimer) { clearTimeout(saveTimer); cloudSave(pid, localT, encode(state)); }
   } };

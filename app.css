@@ -147,3 +147,11 @@ body.focus.has-tools .tools{top:50%}
 }
 @media print{.top,.tools,.solbtn,.backbox{display:none}}
 .popmath mjx-container{font-size:88% !important}
+.inkfit{position:relative}
+.inkfit>#sheet{width:780px;transform-origin:0 0;font-size:16.5px}
+.inkfit .sec{padding:6px 28px 18px}.inkfit .qtext{padding:16px 24px}
+.confirm{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.confirmcard{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px 20px;max-width:340px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.confirmcard p{margin:0 0 8px}
+.confirmbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.btn.danger{background:#d2452b;color:#fff;border-color:#d2452b}
