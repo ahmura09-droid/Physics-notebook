@@ -347,9 +347,8 @@ function toggleFull() {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
 function Pad(sheet, area, cv, pid) {
   // Low-latency canvas: it covers only the visible screen (not the whole page), so each frame is cheap.
-  let ctx = null;
-  try { ctx = cv.getContext('2d', { desynchronized: true }); } catch (_) {}
-  if (!ctx) ctx = cv.getContext('2d');
+  // (No 'desynchronized' mode: on Android Chrome it went blank in full screen and was slower as an installed app.)
+  const ctx = cv.getContext('2d');
   const overlay = !area;            // theory pages: no grid area
   const host = sheet;               // events come from the page, so links and finger scrolling still work
   let ox = 0, oy = 0, vw = 0, vh = 0, sheetH = 0;
@@ -468,7 +467,7 @@ function Pad(sheet, area, cv, pid) {
     if (tool !== 'pen' || btnErase) { erasing = { mode: tool === 'area' ? 'area' : (tool === 'erase' ? 'stroke' : lastEraser), before: state.strokes.slice(), changed: false }; eraseAt(x, y); return; }
     cur = { c: color, w: size, p: [x, y, p] };
   }
-  const RAW = 'onpointerrawupdate' in window;   // Chrome: pen samples without waiting for the next frame
+  const RAW = false;   // pointerrawupdate was slower on the tablet than coalesced pointermove events
   function move(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (e.pointerId !== activeId) return;
