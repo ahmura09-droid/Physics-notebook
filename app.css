@@ -61,6 +61,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .box{border-left:4px solid var(--coral);background:var(--coralsoft);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 .box.tip{border-color:var(--blueink);background:var(--blue)}
 .box.ex{border-color:var(--tealink);background:var(--teal)}
+.deriv{border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px 14px;margin:12px 0}.deriv > :first-child{margin-top:0}.deriv > :last-child{margin-bottom:0}.deriv .dh{font-weight:700;font-size:.92em;color:var(--blueink);margin-bottom:4px}.sym{margin:8px 0 12px;padding-left:18px}.sym li{margin:3px 0}.ref{font-size:.9em;color:var(--muted)}
 .tbl{border-collapse:collapse;margin:12px 0;font-size:15px;width:100%;display:block;overflow-x:auto}
 .tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:middle}
 .tbl th{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
