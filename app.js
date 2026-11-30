@@ -95,9 +95,12 @@ function viewChapter(ch, target) {
   document.title = c.code + ' · ' + ch.id + ' ' + ch.title;
   app.innerHTML = chapterTitleBar(ch, 'k') +
     '<nav class="toc">' + ch.sections.map(s => '<a href="#' + ch.course + '-' + ch.id + '-' + s.id + '">' + esc(s.title) + '</a>').join('') + '</nav>' +
+    '<div class="inksheet" id="sheet">' +
     ch.sections.map(s => '<section class="sec" id="sec-' + s.id + '"><h2>' + esc(s.title) + '</h2>' + (s.pages ? '<div class="pg">Book pp. ' + esc(s.pages) + '</div>' : '') + fmt(s.html, ch.course) + '</section>').join('') +
+    '<canvas class="ink" id="ink"></canvas></div>' +
     '<div class="navrow"><a class="btn primary" href="#' + ch.course + '-' + ch.id + '-problems">Go to problems</a></div>';
   typeset(app);
+  curPad = Pad(document.getElementById('sheet'), null, document.getElementById('ink'), 'k-' + ch.course + '-' + ch.id);
   scrollToTarget(target);
 }
 
@@ -344,6 +347,8 @@ function toggleFull() {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
 function Pad(sheet, area, cv, pid) {
   const ctx = cv.getContext('2d');
+  const overlay = !area;            // theory pages: no grid area; events come from the page so links and finger scrolling still work
+  const host = overlay ? sheet : cv;
   const st = tools.querySelector('.st');
   document.body.classList.add('has-tools'); tools.hidden = false;
   const state = decode(store('pad:' + pid));
@@ -355,7 +360,7 @@ function Pad(sheet, area, cv, pid) {
   if (state.v === 1) { state.v = 2; } // old format: same units
 
   function setPenNear(on) {
-    penNear = on; cv.style.touchAction = on ? 'none' : 'pan-y';
+    penNear = on; host.style.touchAction = on ? 'none' : (overlay ? '' : 'pan-y');
     clearTimeout(penTimer);
     if (on) penTimer = setTimeout(() => { if (activeId === null) setPenNear(false); }, 900);
   }
@@ -363,8 +368,10 @@ function Pad(sheet, area, cv, pid) {
   function resize() {
     const W = sheet.clientWidth; if (!W) return;
     scale = W / 1000;
-    area.style.height = (state.h * scale) + 'px';
-    area.style.backgroundSize = (39 * scale) + 'px ' + (39 * scale) + 'px';
+    if (area) {
+      area.style.height = (state.h * scale) + 'px';
+      area.style.backgroundSize = (39 * scale) + 'px ' + (39 * scale) + 'px';
+    }
     const H = sheet.scrollHeight;
     dpr = window.devicePixelRatio || 1;
     cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -386,6 +393,8 @@ function Pad(sheet, area, cv, pid) {
     state.strokes.forEach(drawStroke);
   }
   function pt(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale, e.pointerType === 'mouse' ? 0.5 : (e.pressure || 0.5)]; }
+  // S Pen side button (or the eraser end of a stylus): Chrome reports it as buttons 2 (barrel) or 32 (eraser), button 2 or 5
+  function penButton(e) { return e.pointerType === 'pen' && (((e.buttons & 2) || (e.buttons & 32)) || e.button === 2 || e.button === 5); }
   function canDraw(e) { return e.pointerType === 'pen' || e.pointerType === 'mouse'; }
   const AREA_R = [14, 24, 40];
   function eraseAt(x, y) {
@@ -423,11 +432,12 @@ function Pad(sheet, area, cv, pid) {
   function down(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (!canDraw(e) || activeId !== null) return;
+    if (overlay && e.target.closest && e.target.closest('a,button,input,textarea,select')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     activeId = e.pointerId; touchedSinceOpen = true;
-    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    const btnErase = (e.buttons & 32) || (e.pointerType === 'pen' && (e.buttons & 2));
+    try { host.setPointerCapture(e.pointerId); } catch (_) {}
+    const btnErase = penButton(e);
     const [x, y, p] = pt(e);
     if (tool !== 'pen' || btnErase) { erasing = { mode: tool === 'area' ? 'area' : (tool === 'erase' ? 'stroke' : lastEraser), before: state.strokes.slice(), changed: false }; eraseAt(x, y); return; }
     cur = { c: color, w: size, p: [x, y, p] };
@@ -437,6 +447,10 @@ function Pad(sheet, area, cv, pid) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (e.pointerId !== activeId) return;
     e.preventDefault();
+    if (cur && penButton(e)) {   // pen button pressed in the middle of a stroke: drop the stroke and erase instead
+      cur = null; redraw();
+      erasing = { mode: tool === 'area' ? 'area' : lastEraser, before: state.strokes.slice(), changed: false };
+    }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
       const [x, y, p] = pt(ev);
@@ -459,15 +473,15 @@ function Pad(sheet, area, cv, pid) {
     const stylus = Array.from(e.touches || []).some(t => t.touchType === 'stylus');
     if (stylus || penNear || activeId !== null) e.preventDefault();
   };
-  cv.addEventListener('pointerdown', down);
-  cv.addEventListener('pointermove', move);
-  cv.addEventListener('pointerup', up);
-  cv.addEventListener('pointercancel', up);
-  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) setPenNear(false); });
-  cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('touchstart', onTouch, { passive: false });
-  cv.addEventListener('touchmove', onTouch, { passive: false });
-  cv.style.touchAction = 'pan-y';
+  host.addEventListener('pointerdown', down);
+  host.addEventListener('pointermove', move);
+  host.addEventListener('pointerup', up);
+  host.addEventListener('pointercancel', up);
+  host.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) setPenNear(false); });
+  host.addEventListener('contextmenu', e => { if (!overlay || e.pointerType === 'pen' || penNear || activeId !== null) e.preventDefault(); });
+  host.addEventListener('touchstart', onTouch, { passive: false });
+  host.addEventListener('touchmove', onTouch, { passive: false });
+  host.style.touchAction = overlay ? '' : 'pan-y';
 
   function doUndo() {
     const op = undo.pop(); if (!op) return;
@@ -501,7 +515,7 @@ function Pad(sheet, area, cv, pid) {
   tools.addEventListener('click', onTools);
   setTool('pen');
   const moreBtn = document.getElementById('padMore');
-  moreBtn.addEventListener('click', () => { state.h += 600; undo.push({ t: 'more' }); redo.length = 0; resize(); changed(); });
+  if (moreBtn) moreBtn.addEventListener('click', () => { state.h += 600; undo.push({ t: 'more' }); redo.length = 0; resize(); changed(); });
 
   function changed() {
     localT = Date.now();
@@ -516,7 +530,7 @@ function Pad(sheet, area, cv, pid) {
     }, 900);
   }
   const ro = new ResizeObserver(() => resize());
-  ro.observe(sheet); ro.observe(sheet.querySelector('.qtext'));
+  ro.observe(sheet); if (sheet.querySelector('.qtext')) ro.observe(sheet.querySelector('.qtext'));
   window.addEventListener('typeset', resize);
   resize();
   st.textContent = state.strokes.length ? 'Your writing is loaded' : 'Ready';
