@@ -19,3 +19,5 @@ v4 özellikleri: çizgi silgisi + alan silgisi, tam ekran (body.focus), üst üs
 Dikkat: $...$ içinde "<" yazma, \lt kullan (HTML etiketi sanılıyor). meth() içinde ters eğik çizgi varsa R`` kullan.
 Kullanıcı kuralları: site dili İngilizce (sohbet Türkçe); bölüm başına ~5-6 soru (örnek → zor, farklı türler, en fazla 10), problem alanlarına level/topic ver;
 (Kullanıcı sonradan 'sorma, hepsini bitir' dedi.) Problem dosyası artık tek: content/<ders>-<bölüm>-q.js.
+
+Çevrimdışı/uygulama (PWA): manifest.webmanifest, icon-192/512.png, sw.js. İçerik değişince 'python3 make-sw.py' çalıştır (önbellek listesi ve sürümü yenilenir). Service worker sadece github.io/localhost'ta kaydolur.
