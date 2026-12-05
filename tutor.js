@@ -13,8 +13,15 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 
 /* Light markdown; math ($...$, $$...$$, \(...\), \[...\]) is kept as is for MathJax. */
 function md(text) {
-  const math = [];
-  let s = String(text).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)[^$\n]+?\$/g, m => { math.push(m); return '\u0000' + (math.length - 1) + '\u0000'; });
+  const math = [], keep = m => { math.push(m); return '\u0000' + (math.length - 1) + '\u0000'; };
+  let s = String(text)
+    // fenced blocks: ```latex / ```math / ```tex become display math, other code stays code
+    .replace(/```([a-zA-Z]*)[^\n]*\n([\s\S]*?)(?:```|$)/g, (m, lang, body) => {
+      body = body.replace(/\s+$/, '');
+      if (/^(latex|tex|math|katex)$/i.test(lang)) return keep(/^\s*(\$\$|\\\[|\\begin\{)/.test(body) ? body : '$$' + body + '$$');
+      return keep('<pre><code>' + esc(body) + '</code></pre>', true);
+    })
+    .replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\\begin\{([a-zA-Z*]+)\}[\s\S]+?\\end\{\1\}|\$(?!\s)[^$\n]+?\$/g, keep);
   s = esc(s)
     .replace(/`([^`\n]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
@@ -29,7 +36,8 @@ function md(text) {
     else if (line.trim()) out.push('<p>' + line + '</p>');
   });
   return out.map(x => Array.isArray(x) ? '<ul>' + x.map(i => '<li>' + i + '</li>').join('') + '</ul>' : x).join('')
-    .replace(/\u0000(\d+)\u0000/g, (m, i) => esc(math[+i]));
+    .replace(/<p>\u0000(\d+)\u0000<\/p>/g, (m, i) => /^<pre>/.test(math[+i]) ? math[+i] : m)
+    .replace(/\u0000(\d+)\u0000/g, (m, i) => /^<pre>/.test(math[+i]) ? math[+i] : esc(math[+i]));
 }
 function typeset(el) {
   if (window.MathJax && MathJax.startup && MathJax.startup.promise)
