@@ -4,7 +4,8 @@
 (function () {
 'use strict';
 
-const DEF = { base: 'https://evren-llmapi.ssyz.org.tr', model: 'glm-5.3', auth: 'bearer' };
+const DEF = { base: 'https://evren-proxy.ahmura09.workers.dev',   // CORS relay to https://evren-llmapi.ssyz.org.tr (proxy/worker.js); it does not store keys
+  model: 'glm-5.3', auth: 'bearer' };
 const MODELS = [
   ['glm-5.3', 'en güçlü düşünen model, ama yavaş'],
   ['deepseek-v4.1-flash', 'hızlı, matematikte iyi'],

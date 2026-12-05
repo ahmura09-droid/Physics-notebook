@@ -23,7 +23,7 @@ main{max-width:760px}
 <h1>Sitedeki yapay zekâ öğretmeni kendi Evren anahtarınla kullanma</h1>
 <p class="lead">Her sorunun sağ üstündeki turuncu yuvarlak düğme, o soruyu ve çözümünü bilen bir yapay zekâ açar. Çalışması için kendi Evren API anahtarını bir kez girmen yeterli. Kurulum 2-3 dakika sürer.</p>
 
-<div class="box"><b>Anahtarın sana özel.</b> Kimseyle paylaşma, sohbete ya da mesaja yazma. Anahtar sadece senin tarayıcında saklanır, sitenin kodunda ya da başka bir yerde kaydedilmez. Her soruda, arkadaşının kurduğu küçük bir aracı sunucu (Cloudflare Worker) üzerinden Evren'e gönderilir. Bu aracı sunucu anahtarı kaydetmez, sadece Evren'e iletir.</div>
+<div class="box"><b>Anahtarın sana özel.</b> Kimseyle paylaşma, sohbete ya da mesaja yazma. Anahtar sadece senin tarayıcında saklanır, sitenin kodunda ya da başka bir yerde kaydedilmez. Her soruda küçük bir aracı sunucu üzerinden Evren'e gönderilir (aşağıdaki iki seçeneğe bak).</div>
 
 <section class="sec">
 <h2>1. Siteyi aç</h2>
@@ -39,10 +39,23 @@ main{max-width:760px}
 <ol>
   <li>Panel ilk açılışta <b>API anahtarı</b> kutusunu gösterir. Evren'den aldığın anahtarı buraya yapıştır.</li>
   <li><b>Model</b> listesinden bir model seç. Başlamak için <code>deepseek-v4.1-flash</code> ya da <code>qwen3-vl-30b</code> iyi bir seçim, ikisi de hızlı. <code>glm-5.3</code> daha güçlü ama yavaş cevap verir.</li>
-  <li id="proxyStep"><b>Gelişmiş</b>'e tıkla ve <b>API adresi</b> kutusuna arkadaşının sana verdiği adresi yapıştır (<code>https://....workers.dev</code> ile biter).</li>
   <li><b>Kaydet</b>'e bas.</li>
 </ol>
 <p class="ref">Bu ayarları her cihazda (telefon, bilgisayar) bir kez yapman gerekir. Daha sonra değiştirmek ya da silmek için paneldeki ⚙ düğmesini kullan.</p>
+</section>
+
+<section class="sec" id="yol">
+<h2>Bağlantı yolu: iki seçenek</h2>
+<p>Evren'in sunucusu tarayıcıdan gelen isteklere doğrudan izin vermiyor. Bu yüzden istekler küçük bir aracı sunucu (Cloudflare Worker) üzerinden gider. İki seçeneğin var:</p>
+<div class="box ex"><b>A) Hiçbir şey kurma (en kolayı).</b> Site varsayılan olarak sitenin sahibinin kurduğu aracı sunucuyu kullanır: <code>https://evren-proxy.ahmura09.workers.dev</code>. 2. adımdan sonra başka bir şey yapmana gerek yok. Bu aracı sunucu anahtarını kaydetmez, sadece Evren'e iletir. Kodu herkese açık: <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a>. Ama anahtarın onun üzerinden geçtiği için sitenin sahibine güvenmen gerekir.</div>
+<div class="box tip"><b>B) Kendi aracı sunucunu kur (yaklaşık 5 dakika, ücretsiz).</b> Anahtarın sadece senin kurduğun sunucudan geçer.
+<ol>
+  <li><a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com/sign-up</a> adresinden ücretsiz hesap aç ve e-postanı doğrula. Doğrulamadan deploy edemezsin.</li>
+  <li>Sol menüde <b>Compute (Workers)</b> → <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Start with Hello World!</b> seç. Bir ad ver (ör. <code>evren-proxy</code>) ve <b>Deploy</b>'a bas.</li>
+  <li><b>Edit code</b>'a bas. Editördeki kodun hepsini sil (Ctrl+A, Delete) ve <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a> sayfasındaki kodu (sağ üstteki kopyala düğmesiyle) yapıştır. Sağ üstteki <b>Deploy</b>'a bas. Bunu bilgisayardan yapmak daha kolay.</li>
+  <li>Sana verilen <code>https://....workers.dev</code> adresini tarayıcıda aç. "Evren proxy çalışıyor" yazmalı.</li>
+  <li>Sitede panelde ⚙ → <b>Gelişmiş</b> → <b>API adresi</b> kutusuna bu adresi yapıştır ve <b>Kaydet</b>'e bas.</li>
+</ol></div>
 </section>
 
 <section class="sec">
@@ -67,7 +80,7 @@ main{max-width:760px}
 <h2>Sık karşılaşılan hatalar</h2>
 <dl class="err">
   <dt>"Bağlantı kurulamadı"</dt>
-  <dd>İnternetini kontrol et. İnternet varsa ⚙ → Gelişmiş → API adresi kutusunda <code>workers.dev</code> adresinin doğru yazıldığından emin ol. Evren'in kendi adresi tarayıcıdan doğrudan çalışmaz.</dd>
+  <dd>İnternetini kontrol et. İnternet varsa ⚙ → Gelişmiş → API adresi kutusu ya boş olmalı (A seçeneği) ya da kendi <code>workers.dev</code> adresin doğru yazılmış olmalı (B seçeneği). Evren'in kendi adresi tarayıcıdan doğrudan çalışmaz.</dd>
   <dt>"Aracı sunucu (Worker) isteği reddetti (403)"</dt>
   <dd>Siteyi yukarıdaki github.io adresinden açmadın. Doğru adresten aç.</dd>
   <dt>"Evren sunucusu hata verdi (401 ya da 403)"</dt>
