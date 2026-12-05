@@ -6,7 +6,7 @@ window.__p201_27 = {
   course: 'p201', id: '27',
   title: 'Magnetic Field and Magnetic Forces',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 27 (pp. 878–906). Problems: Serway & Jewett 9e, Chapter 29 "Magnetic Fields".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 29, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 29: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 29',
   pfx: '29.',
   equations: {

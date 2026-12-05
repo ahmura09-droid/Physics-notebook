@@ -6,7 +6,7 @@ window.__p201_25 = {
   course: 'p201', id: '25',
   title: 'Current, Resistance, and Electromotive Force',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 25 (pp. 812–835). Problems: Serway & Jewett 9e, Chapter 27 "Current and Resistance".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 27, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 27: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 27',
   pfx: '27.',
   equations: {

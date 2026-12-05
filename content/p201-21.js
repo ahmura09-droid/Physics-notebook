@@ -6,7 +6,7 @@ window.__p201_21 = {
   course: 'p201', id: '21',
   title: 'Electric Charge and Electric Field',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 21 (pp. 679–706). Problems: Serway & Jewett 9e, Chapter 23 "Electric Fields".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 23, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 23: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 23',
   pfx: '23.',
   equations: {

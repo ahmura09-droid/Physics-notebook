@@ -6,7 +6,7 @@ window.__p201_28 = {
   course: 'p201', id: '28',
   title: 'Sources of Magnetic Field',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 28 (pp. 918–942). Problems: Serway & Jewett 9e, Chapter 30 "Sources of the Magnetic Field".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 30, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 30: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 30',
   pfx: '30.',
   equations: {

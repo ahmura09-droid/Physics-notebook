@@ -6,7 +6,7 @@ window.__p201_23 = {
   course: 'p201', id: '23',
   title: 'Electric Potential',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 23 (pp. 747–770). Problems: Serway & Jewett 9e, Chapter 25 "Electric Potential".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 25, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 25: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 25',
   pfx: '25.',
   equations: {

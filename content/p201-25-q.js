@@ -61,5 +61,56 @@ st('@@n:52@@ @@k:25.10@@', R`(a) The shells are in series, so the resistances ad
 st('@@k:25.9@@', R`(b) $R = \Delta V/I$, so $\dfrac{\Delta V}{I} = \dfrac{\rho}{2\pi L}\ln\dfrac{r_b}{r_a}$, and $\rho = \dfrac{2\pi L\,\Delta V}{I\ln(r_b/r_a)}$.`) +
 ans(R`(a) $R = \dfrac{\rho}{2\pi L}\ln\dfrac{r_b}{r_a}$ &nbsp; (b) $\rho = \dfrac{2\pi L\,\Delta V}{I\,\ln(r_b/r_a)}$`) });
 
+/* Problems assigned in class (added). */
+P.push({ n: 8, level: 'Example', topic: 'Current density in a conductor of varying width', sec: 'Section 27.1 Electric Current', fig: 'S27-8.jpg',
+q: R`Figure P27.8 represents a section of a conductor of nonuniform diameter carrying a current of $I = 5.00$ A. The radius of cross-section $A_1$ is $r_1 = 0.400$ cm. (a) What is the magnitude of the current density across $A_1$? The radius $r_2$ at $A_2$ is larger than the radius $r_1$ at $A_1$. (b) Is the current at $A_2$ larger, smaller, or the same? (c) Is the current density at $A_2$ larger, smaller, or the same? Assume $A_2 = 4A_1$. Specify the (d) radius, (e) current, and (f) current density at $A_2$.`,
+sol: meth(R`Method: $J = I/A$; in steady state charge does not pile up, so the same current crosses every section @@n:49@@ @@n:50@@.`) +
+st('@@n:50@@ @@k:25.3@@', R`(a) $A_1 = \pi(0.00400)^2 = 5.03\times10^{-5}$ m², $J_1 = \dfrac{5.00}{5.03\times10^{-5}} = 9.95\times10^4$ A/m².`) +
+st('@@n:49@@ @@k:25.1@@', R`(b) The same: every charge that crosses $A_1$ must cross $A_2$ (no charge builds up in between).`) +
+st('@@k:25.3@@', R`(c) Smaller: the same $I$ is spread over a larger area.`) +
+st('', R`(d) $A_2 = 4A_1\Rightarrow\pi r_2^2 = 4\pi r_1^2\Rightarrow r_2 = 2r_1 = 0.800$ cm. (e) $I = 5.00$ A. (f) $J_2 = J_1/4 = 2.49\times10^4$ A/m².`) +
+ans(R`(a) $9.95\times10^4$ A/m² &nbsp; (b) same &nbsp; (c) smaller &nbsp; (d) 0.800 cm &nbsp; (e) 5.00 A &nbsp; (f) $2.49\times10^4$ A/m²`) });
+
+P.push({ n: 12, level: 'Example', topic: 'Charge from a time-varying current', sec: 'Section 27.1 Electric Current',
+q: R`An electric current in a conductor varies with time according to the expression $I(t) = 100\sin(120\pi t)$, where $I$ is in amperes and $t$ is in seconds. What is the total charge passing a given point in the conductor from $t = 0$ to $t = \tfrac{1}{240}$ s?`,
+sol: meth(R`Method: $I = dq/dt$, so $q = \int I\,dt$ @@n:49@@.`) +
+st('@@n:49@@ @@k:25.1@@', R`$q = \displaystyle\int_0^{1/240}100\sin(120\pi t)\,dt = \frac{100}{120\pi}\Big[-\cos(120\pi t)\Big]_0^{1/240}$.`) +
+st('', R`At $t = 1/240$ s: $120\pi t = \pi/2$, $\cos = 0$. At $t = 0$: $\cos = 1$. So $q = \dfrac{100}{120\pi}(1 - 0) = 0.265$ C.`) +
+ans(R`$q = 0.265$ C`) });
+
+P.push({ n: 63, level: 'Medium', topic: 'Energy lost when a capacitor shares its charge', sec: 'Additional Problems', fig: 'S27-63.jpg',
+q: R`A charge $Q$ is placed on a capacitor of capacitance $C$. The capacitor is connected into the circuit shown in Figure P27.63, with an open switch, a resistor, and an initially uncharged capacitor of capacitance $3C$. The switch is then closed, and the circuit comes to equilibrium. In terms of $Q$ and $C$, find (a) the final potential difference between the plates of each capacitor, (b) the charge on each capacitor, and (c) the final energy stored in each capacitor. (d) Find the internal energy appearing in the resistor.`,
+sol: meth(R`Method: at equilibrium no current flows, so no voltage across $R$: the capacitors have the same $\Delta V$ (parallel), and the total charge $Q$ is conserved. Energy: $U = q^2/2C$ @@n:41@@.`) +
+st('@@n:41@@ @@k:24.7@@', R`(a) $\Delta V = \dfrac{Q}{C + 3C} = \dfrac{Q}{4C}$ on both.`) +
+st('@@k:24.1@@', R`(b) $q_C = C\dfrac{Q}{4C} = \dfrac Q4$, &nbsp; $q_{3C} = 3C\dfrac{Q}{4C} = \dfrac{3Q}{4}$.`) +
+st('@@k:24.9@@', R`(c) $U_C = \dfrac{(Q/4)^2}{2C} = \dfrac{Q^2}{32C}$, &nbsp; $U_{3C} = \dfrac{(3Q/4)^2}{2(3C)} = \dfrac{3Q^2}{32C}$.`) +
+st('@@n:55@@', R`(d) Initially $U_0 = \dfrac{Q^2}{2C} = \dfrac{16Q^2}{32C}$; finally $\dfrac{4Q^2}{32C}$. The difference went into the resistor as internal energy: $\dfrac{12Q^2}{32C} = \dfrac{3Q^2}{8C}$ (independent of $R$).`) +
+ans(R`(a) $Q/4C$ &nbsp; (b) $Q/4$ and $3Q/4$ &nbsp; (c) $Q^2/32C$ and $3Q^2/32C$ &nbsp; (d) $3Q^2/8C$`) });
+
+P.push({ n: 83, level: 'Hard', topic: 'Resistance of a spherical shell (radial current)', sec: 'Challenge Problems',
+q: R`A spherical shell with inner radius $r_a$ and outer radius $r_b$ is formed from a material of resistivity $\rho$. It carries current radially, with uniform density in all directions. Show that its resistance is $$R = \frac{\rho}{4\pi}\left(\frac{1}{r_a} - \frac{1}{r_b}\right)$$`,
+sol: meth(R`Method: as for the cylindrical resistor in the notes: split into thin shells the current crosses one after another (in series) and add their resistances @@n:52@@.`) +
+st('@@n:52@@ @@k:25.10@@', R`Thin shell of radius $r$, thickness $dr$: length along the current $dr$, area $4\pi r^2$: $dR = \dfrac{\rho\,dr}{4\pi r^2}$.`) +
+st('@@n:52@@', R`Series: $R = \displaystyle\int_{r_a}^{r_b}\frac{\rho\,dr}{4\pi r^2} = \frac{\rho}{4\pi}\left[-\frac1r\right]_{r_a}^{r_b} = \frac{\rho}{4\pi}\left(\frac1{r_a} - \frac1{r_b}\right)$. ✓`) +
+ans(R`$R = \dfrac{\rho}{4\pi}\left(\dfrac{1}{r_a} - \dfrac{1}{r_b}\right)$`) });
+
+P.push({ n: 84, level: 'Hard', topic: 'Resistance of a wedge', sec: 'Challenge Problems', fig: 'S27-84.jpg',
+q: R`Material with uniform resistivity $\rho$ is formed into a wedge as shown in Figure P27.84. Show that the resistance between face A and face B of this wedge is $$R = \rho\frac{L}{w(y_2 - y_1)}\ln\frac{y_2}{y_1}$$`,
+sol: meth(R`Method: slice the wedge perpendicular to the current (along $L$); the slices are in series. Each slice is a thin block with $dR = \rho\,dx/A(x)$ @@n:52@@.`) +
+st('', R`Measure $x$ from face A. The height grows linearly: $y(x) = y_1 + \dfrac{y_2 - y_1}{L}x$. Cross-section: $A(x) = w\,y(x)$.`) +
+st('@@n:52@@ @@k:25.10@@', R`$R = \displaystyle\int_0^L\frac{\rho\,dx}{w\,y(x)}$. Change variable to $y$: $dx = \dfrac{L}{y_2 - y_1}dy$.`) +
+st('', R`$R = \dfrac{\rho L}{w(y_2 - y_1)}\displaystyle\int_{y_1}^{y_2}\frac{dy}{y} = \dfrac{\rho L}{w(y_2 - y_1)}\ln\dfrac{y_2}{y_1}$. ✓`) +
+st('@@k:25.10@@', R`Check: $y_2\to y_1 = y$: $\ln(y_2/y_1)\approx(y_2 - y_1)/y$, so $R\to\rho L/(wy)$, a uniform block.`) +
+ans(R`$R = \dfrac{\rho L}{w(y_2 - y_1)}\ln\dfrac{y_2}{y_1}$`) });
+
+P.push({ n: 85, level: 'Hard', topic: 'Resistance of a truncated cone', sec: 'Challenge Problems', fig: 'S27-85.jpg',
+q: R`A material of resistivity $\rho$ is formed into the shape of a truncated cone of height $h$ as shown in Figure P27.85. The bottom end has radius $b$, and the top end has radius $a$. Assume the current is distributed uniformly over any circular cross section of the cone so that the current density does not depend on radial position. (The current density does vary with position along the axis of the cone.) Show that the resistance between the two ends is $$R = \frac{\rho}{\pi}\left(\frac{h}{ab}\right)$$`,
+sol: meth(R`Method: thin disks perpendicular to the axis, in series: $dR = \rho\,dz/(\pi r^2)$, with $r$ changing linearly along the axis @@n:52@@.`) +
+st('', R`Measure $z$ down from the top: $r(z) = a + \dfrac{b - a}{h}z$, so $dz = \dfrac{h}{b - a}dr$.`) +
+st('@@n:52@@ @@k:25.10@@', R`$R = \displaystyle\int_0^h\frac{\rho\,dz}{\pi r^2} = \frac{\rho h}{\pi(b - a)}\int_a^b\frac{dr}{r^2} = \frac{\rho h}{\pi(b - a)}\left(\frac1a - \frac1b\right)$.`) +
+st('', R`$\dfrac1a - \dfrac1b = \dfrac{b - a}{ab}$, which cancels: $R = \dfrac{\rho h}{\pi ab}$. ✓ (Check: $a = b$ gives $\rho h/\pi a^2$, a cylinder.)`) +
+ans(R`$R = \dfrac{\rho h}{\pi ab}$`) });
+
+P.sort((a, b) => (typeof a.n === 'number' ? 1 : 0) - (typeof b.n === 'number' ? 1 : 0) || (typeof a.n === 'number' ? a.n - b.n : String(a.n).localeCompare(String(b.n))));
 window.SITE.add(ch);
 })();

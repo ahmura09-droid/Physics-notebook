@@ -6,7 +6,7 @@ window.__p201_24 = {
   course: 'p201', id: '24',
   title: 'Capacitance and Dielectrics',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 24 (pp. 781–803). Problems: Serway & Jewett 9e, Chapter 26 "Capacitance and Dielectrics".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 26, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 26: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 26',
   pfx: '26.',
   equations: {

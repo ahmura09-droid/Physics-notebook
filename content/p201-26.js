@@ -6,7 +6,7 @@ window.__p201_26 = {
   course: 'p201', id: '26',
   title: 'Direct-Current Circuits',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 26 (pp. 844–867). Problems: Serway & Jewett 9e, Chapter 28 "Direct-Current Circuits".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 28, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 28: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 28',
   pfx: '28.',
   equations: {

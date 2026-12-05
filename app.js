@@ -29,7 +29,7 @@ const app = document.getElementById('app');
 const crumbs = document.getElementById('crumbs');
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function plain(h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/@@[^@]+@@/g, '').replace(/\\(mu|times|theta|lambda|sigma|pi|ell|infty|approx|circ)\b/g, (m, w) => ({ mu: 'μ', times: '×', theta: 'θ', lambda: 'λ', sigma: 'σ', pi: 'π', ell: 'ℓ', infty: '∞', approx: '≈', circ: '°' }[w])).replace(/\\[ ,;]/g, ' ').replace(/\\[a-zA-Z]+|[$_{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 150); }
+function plain(h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/@@[^@]+@@/g, '').replace(/\\(mu|times|theta|lambda|sigma|pi|ell|infty|approx|circ|rho|alpha|omega|kappa|epsilon|Delta|phi)\b/g, (m, w) => ({ mu: 'μ', times: '×', theta: 'θ', lambda: 'λ', sigma: 'σ', pi: 'π', ell: 'ℓ', infty: '∞', approx: '≈', circ: '°', rho: 'ρ', alpha: 'α', omega: 'ω', kappa: 'κ', epsilon: 'ε', Delta: 'Δ', phi: 'φ' }[w])).replace(/\\[ ,;]/g, ' ').replace(/\\[a-zA-Z]+|[$_{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 150); }
 function eqKey(n) { return n.replace(/\./g, '-'); }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -39,6 +39,8 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(k)
    @@k:21.2@@   source badge "Book Eq. 21.2" (clickable)
    @@n:4@@      source badge "Notes p.4"
    @@s:685@@    "Book p.685"                                  */
+function plab(ch, p) { return p.label || (ch.pfx + p.n); }
+function ptitle(ch, p) { return p.label ? p.label : 'Problem ' + ch.pfx + p.n; }
 function fmt(html, course) {
   return html.replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
     let c = course, n = arg;
@@ -126,7 +128,7 @@ function viewProblems(ch) {
   app.innerHTML = chapterTitleBar(ch, 'q') +
     '<p class="lead">' + esc(ch.problemSource) + '. Tap a problem to open its page. Orange dot: you have written on it.</p>' +
     '<div class="pgrid">' + ch.problems.map(p =>
-      '<a class="pcard" href="#' + ch.course + '-' + ch.id + '-q' + p.n + '"><b>' + esc(ch.pfx + p.n) + (hasInk(ch.course + '-' + ch.id + '-' + p.n) ? '<span class="dot" title="Has writing"></span>' : '') +
+      '<a class="pcard" href="#' + ch.course + '-' + ch.id + '-q' + p.n + '"><b>' + esc(plab(ch, p)) + (hasInk(ch.course + '-' + ch.id + '-' + p.n) ? '<span class="dot" title="Has writing"></span>' : '') +
       (p.level ? ' <span class="lvl lvl-' + esc(p.level.toLowerCase()) + '">' + esc(p.level) + '</span>' : '') + '</b>' +
       (p.topic ? '<p class="ptopic">' + esc(p.topic) + '</p>' : '') + '<p>' + esc(p.brief || plain(p.q)) + '</p></a>').join('') + '</div>';
   window.scrollTo(0, 0);
@@ -140,16 +142,16 @@ function viewProblem(ch, n) {
   if (!p) return viewProblems(ch);
   const prev = ch.problems[i - 1], next = ch.problems[i + 1];
   const pid = ch.course + '-' + ch.id + '-' + p.n;
-  setCrumbs([[c.code, 'home'], ['Chapter ' + ch.id, ch.course + '-' + ch.id], ['Problems', ch.course + '-' + ch.id + '-problems'], ['Problem ' + ch.pfx + p.n, '']]);
-  document.title = 'Problem ' + ch.pfx + p.n;
+  setCrumbs([[c.code, 'home'], ['Chapter ' + ch.id, ch.course + '-' + ch.id], ['Problems', ch.course + '-' + ch.id + '-problems'], [ptitle(ch, p), '']]);
+  document.title = ptitle(ch, p);
   const link = q => q ? '#' + ch.course + '-' + ch.id + '-q' + q.n : '';
   app.innerHTML =
     '<div class="qbar"><span class="tag">' + esc(ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
-      (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(ch.pfx + prev.n) + '</a> ' : '') +
-      (next ? '<a class="btn" href="' + link(next) + '">' + esc(ch.pfx + next.n) + ' ›</a>' : '') + '</span></div>' +
+      (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(plab(ch, prev)) + '</a> ' : '') +
+      (next ? '<a class="btn" href="' + link(next) + '">' + esc(plab(ch, next)) + ' ›</a>' : '') + '</span></div>' +
     '<div class="inkfit"><div class="sheet" id="sheet">' +
-      '<div class="qtext"><span class="qn">' + esc(ch.pfx + p.n) + '</span>' + fmt(p.q, ch.course) +
-        (p.fig ? '<img class="qfig" alt="Figure for problem ' + esc(ch.pfx + p.n) + '" src="figs/' + ch.course + '/' + esc(p.fig) + '">' : '') + '</div>' +
+      '<div class="qtext"><span class="qn">' + esc(plab(ch, p)) + '</span>' + fmt(p.q, ch.course) +
+        (p.fig ? '<img class="qfig" alt="Figure for problem ' + esc(plab(ch, p)) + '" src="figs/' + ch.course + '/' + esc(p.fig) + '">' : '') + '</div>' +
       '<div class="padarea" id="padarea"></div>' +
       '<canvas class="ink" id="ink"></canvas>' +
     '</div></div>' +
@@ -193,7 +195,7 @@ function labelFor(h) {
   const m = h.match(/^(p\d+)-(\d+)(?:-(.+))?$/);
   if (!m) return 'previous page';
   const ch = CH[m[1] + '-' + m[2]], rest = m[3] || '';
-  if (/^q/.test(rest) && ch) return 'Problem ' + ch.pfx + rest.slice(1);
+  if (/^q/.test(rest) && ch) { const pp = ch.problems.find(x => String(x.n) === rest.slice(1)); return pp ? ptitle(ch, pp) : 'Problem ' + ch.pfx + rest.slice(1); }
   if (rest === 'problems') return 'problem list';
   if (/^eq/.test(rest)) return 'Eq. (' + rest.slice(2).replace(/-/g, '.') + ')';
   return 'Chapter ' + m[2];

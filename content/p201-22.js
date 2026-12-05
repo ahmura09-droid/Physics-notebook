@@ -6,7 +6,7 @@ window.__p201_22 = {
   course: 'p201', id: '22',
   title: "Gauss's Law",
   source: "Theory: Young & Freedman, University Physics 15e, Chapter 22 (pp. 718–738). Problems: Serway & Jewett 9e, Chapter 24 \"Gauss's Law\".",
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 24, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Serway & Jewett 9e, Chapter 24: the problems assigned in class plus a few extra, in book order',
   problemBook: 'Serway 24',
   pfx: '24.',
   equations: {
