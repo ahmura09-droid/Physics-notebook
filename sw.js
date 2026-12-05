@@ -1,5 +1,5 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-1ba9f2c46a';
+const CACHE = 'pn-74d4600ece';
 const FILES = [
   './',
   './app.css',
@@ -119,6 +119,7 @@ const FILES = [
   './icon-192.png',
   './icon-512.png',
   './index.html',
+  './kilavuz.html',
   './manifest.webmanifest',
   './tutor.js',
   './vendor/mathjax/tex-svg.js'

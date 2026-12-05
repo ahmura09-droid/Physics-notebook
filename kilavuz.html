@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yapay zekâ öğretmeni kurma kılavuzu</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon-192.png">
+<style>
+main{max-width:760px}
+.sec ol{padding-left:22px}.sec li{margin:6px 0}
+.sec code{background:var(--grid);padding:1px 6px;border-radius:5px;font-size:.92em}
+.err dt{font-weight:800;margin-top:12px}.err dd{margin:2px 0 0 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./#home"><span class="mark">ΦΔ</span><span>Physics Study Notebook</span></a>
+</header>
+<main>
+<p class="tag">Kılavuz</p>
+<h1>Sitedeki yapay zekâ öğretmeni kendi Evren anahtarınla kullanma</h1>
+<p class="lead">Her sorunun sağ üstündeki turuncu yuvarlak düğme, o soruyu ve çözümünü bilen bir yapay zekâ açar. Çalışması için kendi Evren API anahtarını bir kez girmen yeterli. Kurulum 2-3 dakika sürer.</p>
+
+<div class="box"><b>Anahtarın sana özel.</b> Kimseyle paylaşma, sohbete ya da mesaja yazma. Anahtar sadece senin tarayıcında saklanır, sitenin kodunda ya da başka bir yerde kaydedilmez. Her soruda, arkadaşının kurduğu küçük bir aracı sunucu (Cloudflare Worker) üzerinden Evren'e gönderilir. Bu aracı sunucu anahtarı kaydetmez, sadece Evren'e iletir.</div>
+
+<section class="sec">
+<h2>1. Siteyi aç</h2>
+<ol>
+  <li>Şu adresi aç: <a href="https://ahmura09-droid.github.io/Physics-notebook/">ahmura09-droid.github.io/Physics-notebook</a></li>
+  <li>Bir ders, bir bölüm ve <b>Problems</b> sekmesinden herhangi bir soru seç.</li>
+  <li>Sorunun sağ üst köşesindeki <b>turuncu yuvarlak düğmeye</b> bas. Alttan bir panel açılır.</li>
+</ol>
+</section>
+
+<section class="sec">
+<h2>2. Anahtarını gir</h2>
+<ol>
+  <li>Panel ilk açılışta <b>API anahtarı</b> kutusunu gösterir. Evren'den aldığın anahtarı buraya yapıştır.</li>
+  <li><b>Model</b> listesinden bir model seç. Başlamak için <code>deepseek-v4.1-flash</code> ya da <code>qwen3-vl-30b</code> iyi bir seçim, ikisi de hızlı. <code>glm-5.3</code> daha güçlü ama yavaş cevap verir.</li>
+  <li id="proxyStep"><b>Gelişmiş</b>'e tıkla ve <b>API adresi</b> kutusuna arkadaşının sana verdiği adresi yapıştır (<code>https://....workers.dev</code> ile biter).</li>
+  <li><b>Kaydet</b>'e bas.</li>
+</ol>
+<p class="ref">Bu ayarları her cihazda (telefon, bilgisayar) bir kez yapman gerekir. Daha sonra değiştirmek ya da silmek için paneldeki ⚙ düğmesini kullan.</p>
+</section>
+
+<section class="sec">
+<h2>3. Evren kullanım şartlarını onayla (sadece ilk sefer)</h2>
+<ol>
+  <li>İlk sorunu yazıp <b>Gönder</b>'e bas.</li>
+  <li>Evren senden kullanım şartlarını kabul etmeni isterse panelde <b>Şartları göster</b> düğmesi çıkar. Bas ve metni oku.</li>
+  <li>Uygun bulursan <b>Okudum, kabul ediyorum</b>'a bas. Bu onay senin Evren hesabın adına verilir, kararı sen verirsin. Panel sorunu kendiliğinden tekrar sorar.</li>
+</ol>
+</section>
+
+<section class="sec">
+<h2>4. Kullanım</h2>
+<ol>
+  <li>Neyi anlamadığını yaz, ör. "2. adımda işaret neden eksi?". Yapay zekâ sorunun metnini, sitedeki çözümü ve bölümün konu anlatımını bilir.</li>
+  <li>Beğendiğin bir cevabın altındaki <b>☆ Cevabı kaydet</b>'e bas. Kaydettiklerin o soruda her açılışta görünür ve sohbete onların üzerinden devam edebilirsin. Kayıtlar sadece o cihazda tutulur.</li>
+  <li><b>Yeni</b> düğmesi kaydedilmemiş sohbeti temizler.</li>
+</ol>
+</section>
+
+<section class="sec">
+<h2>Sık karşılaşılan hatalar</h2>
+<dl class="err">
+  <dt>"Bağlantı kurulamadı"</dt>
+  <dd>İnternetini kontrol et. İnternet varsa ⚙ → Gelişmiş → API adresi kutusunda <code>workers.dev</code> adresinin doğru yazıldığından emin ol. Evren'in kendi adresi tarayıcıdan doğrudan çalışmaz.</dd>
+  <dt>"Aracı sunucu (Worker) isteği reddetti (403)"</dt>
+  <dd>Siteyi yukarıdaki github.io adresinden açmadın. Doğru adresten aç.</dd>
+  <dt>"Evren sunucusu hata verdi (401 ya da 403)"</dt>
+  <dd>Anahtar yanlış, eksik kopyalanmış ya da süresi dolmuş. ⚙'ye bas ve anahtarı yeniden yapıştır. Mesajda kullanım şartlarından söz ediliyorsa 3. adıma bak.</dd>
+  <dt>"Evren sunucusu hata verdi (500, 502, 503 ya da 529)"</dt>
+  <dd>Evren şu an yoğun ya da bakımda. Birkaç dakika sonra tekrar dene ya da ⚙'den başka bir model seç.</dd>
+  <dt>"Düşünüyor…" uzun süre devam ediyor</dt>
+  <dd>Seçtiğin model yavaş (özellikle glm-5.3). Bekleyebilir ya da daha hızlı bir model seçebilirsin.</dd>
+  <dt>Turuncu düğmeyi göremiyorum</dt>
+  <dd>Site eski sürümde kalmış. Sayfayı yenile (bilgisayarda Ctrl+Shift+R). Telefonda uygulamayı kapatıp tekrar aç.</dd>
+</dl>
+</section>
+<p><a class="btn primary" href="./#home">Siteye git</a></p>
+</main>
+</body>
+</html>

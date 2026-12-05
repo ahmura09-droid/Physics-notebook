@@ -76,7 +76,7 @@ function build() {
       '<button class="x" id="tClose" aria-label="Kapat">×</button></span></div>' +
     '<form class="tset" id="tSetBox" hidden autocomplete="off">' +
       '<label>API anahtarı<input type="password" id="tKey" placeholder="API anahtarını gir" autocomplete="off" spellcheck="false"></label>' +
-      '<p class="tnote">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır. Sadece aşağıdaki API adresine gönderilir.</p>' +
+      '<p class="tnote">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır. Sadece aşağıdaki API adresine gönderilir. <a href="kilavuz.html" target="_blank" rel="noopener">Kurulum kılavuzu</a></p>' +
       '<label>Model<select id="tModelSel">' + MODELS.map(m => '<option value="' + m[0] + '">' + m[0] + ' · ' + m[1] + '</option>').join('') + '<option value="">Diğer (adını kendim yazacağım)</option></select></label>' +
       '<label id="tModelBox" hidden>Model adı<input id="tModel" spellcheck="false" placeholder="ör. glm-5.3"></label>' +
       '<details><summary>Gelişmiş</summary>' +
@@ -311,7 +311,7 @@ async function send(text) {
       const viaProxy = !!res.headers.get('x-proxy');
       const where = kind === 'proxy_error' ? 'Aracı sunucu (Worker) isteği reddetti' : kind === 'upstream_error' ? 'Evren sunucusu hata verdi' : viaProxy ? 'Evren sunucusu hata verdi' : 'Sunucu hata verdi';
       let hint = res.status === 401 || res.status === 403 ? ' Anahtar yanlış ya da süresi dolmuş olabilir (⚙ ayarlarından kontrol et; gerekirse "Anahtar başlığı"nı x-api-key yap).'
-        : res.status === 404 ? ' API adresi ya da model adı yanlış olabilir (⚙ → Gelişmiş).' : res.status === 429 ? ' Çok fazla istek; biraz bekleyip tekrar dene.' : '';
+        : res.status === 404 ? ' API adresi ya da model adı yanlış olabilir (⚙ → Gelişmiş).' : res.status === 429 ? ' Çok fazla istek; biraz bekleyip tekrar dene.' : res.status >= 500 ? ' Evren şu an yoğun ya da bakımda olabilir. Birkaç dakika sonra tekrar dene ya da ⚙ ayarlarından başka bir model seç.' : '';
       if (kind === 'proxy_error' && res.status === 403) hint = ' Siteyi https://ahmura09-droid.github.io adresinden açtığından emin ol.';
       if (kind === 'upstream_error' && res.status === 403 && !/key|token|auth|anahtar/i.test(msg)) hint = ' Anahtar doğruysa Evren, Cloudflare üzerinden gelen istekleri engelliyor olabilir.';
       throw new Error(where + ' (' + res.status + ')' + (msg ? ': ' + msg : '') + '.' + hint);
