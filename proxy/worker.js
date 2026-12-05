@@ -12,7 +12,7 @@ export default {
     const ok = ALLOWED.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
     const cors = {
       'Access-Control-Allow-Origin': ok ? origin : ALLOWED[0],
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'content-type, authorization, x-api-key, anthropic-version',
       'Access-Control-Max-Age': '86400',
       'Access-Control-Expose-Headers': 'x-proxy',
@@ -23,19 +23,23 @@ export default {
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname;
-    if (req.method === 'GET' && path === '/') return new Response('Evren proxy çalışıyor (v1.1).', { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8' } });
-    if (req.method !== 'POST' || !/\/v1\/messages$/.test(path)) return reply(404, 'Only POST /v1/messages is supported.');
+    if (req.method === 'GET' && path === '/') return new Response('Evren proxy çalışıyor (v1.2).', { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8' } });
+    // allowed routes: chat, and reading / accepting Evren's terms of use (the student accepts them in the site's panel)
+    const ROUTES = { 'POST /v1/messages': 1, 'GET /v1/terms/text': 1, 'POST /v1/terms/accept': 1 };
+    const route = (path.match(/\/v1\/(messages|terms\/text|terms\/accept)$/) || [])[0];
+    if (!route || !ROUTES[req.method + ' ' + route]) return reply(404, 'Not supported: ' + req.method + ' ' + path);
     if (!ok) return reply(403, 'This proxy only serves the study site; this request came from ' + (origin || 'an unknown address') + '.');
 
-    const body = await req.text();
+    const body = req.method === 'POST' ? await req.text() : undefined;
     const key = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || req.headers.get('x-api-key') || '';
     if (!key) return reply(401, 'No API key was sent.');
     const first = req.headers.get('x-api-key') ? 'x-api-key' : 'bearer';
     const call = mode => {
-      const h = new Headers({ 'content-type': 'application/json', 'anthropic-version': req.headers.get('anthropic-version') || '2023-06-01',
+      const h = new Headers({ 'anthropic-version': req.headers.get('anthropic-version') || '2023-06-01',
         'user-agent': req.headers.get('user-agent') || 'evren-proxy/1.1' });
+      if (body !== undefined) h.set('content-type', 'application/json');
       if (mode === 'bearer') h.set('authorization', 'Bearer ' + key); else h.set('x-api-key', key);
-      return fetch((env && env.TARGET) || TARGET + '/v1/messages', { method: 'POST', headers: h, body });
+      return fetch(((env && env.TARGET) || TARGET) + route, { method: req.method, headers: h, body });
     };
     let up;
     try {

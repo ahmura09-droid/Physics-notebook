@@ -150,6 +150,60 @@ function system(ctx) {
     '- If you think the site solution has a mistake, say so carefully and explain why.\n\n' + ctx.text;
 }
 
+function apiRoot(base) { return (base || DEF.base).replace(/\/+$/, '').replace(/\/v1(\/messages)?$/, ''); }
+function authHeaders(c, json) {
+  const h = { 'anthropic-version': '2023-06-01' };
+  if (json) h['content-type'] = 'application/json';
+  if (c.auth === 'x-api-key') h['x-api-key'] = c.key; else h['authorization'] = 'Bearer ' + c.key;
+  if (/api\.anthropic\.com/.test(c.base)) h['anthropic-dangerous-direct-browser-access'] = 'true';
+  return h;
+}
+async function errText(res) {
+  let msg = '';
+  try { const t = await res.text(); msg = t; try { const j = JSON.parse(t); msg = (j.error && (j.error.message || j.error.type)) || j.message || t; } catch (e) {} } catch (e) {}
+  return String(msg).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+
+/* Evren asks each user to accept its terms of use once. The student reads the text here and accepts it with their own click. */
+function termsCard(out, version, question) {
+  out.classList.remove('err'); out.classList.add('terms');
+  out.innerHTML = '<p><b>Evren, kullanım şartlarını kabul etmeni istiyor.</b> Bu senin hesabın için bir kerelik onay. Önce metni oku; kabul edip etmemek sana kalmış.</p>' +
+    '<div class="trow"><button class="btn" data-t="show">Şartları göster</button></div>';
+  out.onclick = async e => {
+    const b = e.target.closest('button[data-t]'); if (!b) return;
+    const c = cfg(), root = apiRoot(c.base);
+    if (b.dataset.t === 'show') {
+      b.disabled = true; b.textContent = 'Yükleniyor…';
+      try {
+        const res = await fetch(root + '/v1/terms/text', { headers: authHeaders(c, false) });
+        if (!res.ok) throw new Error('(' + res.status + ') ' + await errText(res));
+        const t = await res.text(); let text = t;
+        try { const j = JSON.parse(t); text = j.text || j.terms || j.content || j.body || JSON.stringify(j, null, 2); if (j.version) version = j.version; } catch (_) {}
+        out.innerHTML = '<p><b>Evren kullanım şartları' + (version ? ' (v' + esc(version) + ')' : '') + '</b></p>' +
+          '<div class="ttext">' + esc(text) + '</div>' +
+          '<div class="trow"><button class="btn primary" data-t="accept">Okudum, kabul ediyorum</button><button class="btn" data-t="no">Vazgeç</button></div>';
+      } catch (err) {
+        b.disabled = false; b.textContent = 'Şartları göster';
+        out.insertAdjacentHTML('beforeend', '<p class="tsys">Metin alınamadı ' + esc(err.message || err) + '. Worker kodunun güncel olduğundan emin ol.</p>');
+      }
+    } else if (b.dataset.t === 'no') {
+      out.innerHTML = '<p>Şartlar kabul edilmedi. Kabul etmeden Evren cevap vermiyor; istediğinde soruyu tekrar sorabilirsin.</p>'; out.onclick = null;
+    } else if (b.dataset.t === 'accept') {
+      b.disabled = true; b.textContent = 'Gönderiliyor…';
+      try {
+        const res = await fetch(root + '/v1/terms/accept', { method: 'POST', headers: authHeaders(c, true), body: JSON.stringify({ version: +version || version || 1 }) });
+        if (!res.ok) throw new Error('(' + res.status + ') ' + await errText(res));
+        out.innerHTML = '<p>Şartlar kabul edildi. Sorunu şimdi tekrar soruyorum.</p>'; out.onclick = null;
+        if (question) setTimeout(() => send(question), 300);
+      } catch (err) {
+        b.disabled = false; b.textContent = 'Okudum, kabul ediyorum';
+        out.insertAdjacentHTML('beforeend', '<p class="tsys">Onay gönderilemedi ' + esc(err.message || err) + '.</p>');
+      }
+    }
+    panel.querySelector('#tMsgs').scrollTop = panel.querySelector('#tMsgs').scrollHeight;
+  };
+}
+
 function endpoint(base) {
   base = (base || DEF.base).replace(/\/+$/, '');
   if (/\/v1\/messages$/.test(base)) return base;
@@ -171,10 +225,8 @@ async function send(text) {
   const sendBtn = panel.querySelector('#tSend');
   const ctrl = new AbortController(); busy = ctrl;
   sendBtn.textContent = 'Durdur'; sendBtn.type = 'button'; sendBtn.onclick = () => ctrl.abort();
-  const headers = { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' };
-  if (c.auth === 'x-api-key') headers['x-api-key'] = c.key; else headers['authorization'] = 'Bearer ' + c.key;
-  if (/api\.anthropic\.com/.test(c.base)) headers['anthropic-dangerous-direct-browser-access'] = 'true';
-  let acc = '', raf = 0;
+  const headers = authHeaders(c, true);
+  let acc = '', raf = 0, termsAt = null;
   const paint = () => { raf = 0; out.innerHTML = md(acc); const near = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 120; if (near) msgs.scrollTop = msgs.scrollHeight; };
   const add = t => { acc += t; if (!raf) raf = requestAnimationFrame(paint); };
   try {
@@ -186,6 +238,9 @@ async function send(text) {
       let msg = '', kind = '';
       try { const t = await res.text(); msg = t; try { const j = JSON.parse(t); kind = (j.error && j.error.type) || ''; msg = (j.error && (j.error.message || j.error.type)) || j.message || t; } catch (e) {} } catch (e) {}
       msg = String(msg).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (res.status === 403 && /terms\/accept|kullanım şart/i.test(msg)) {
+        const err = new Error(msg); err.terms = ((msg.match(/\(v(\d+)\)|"version"\s*:\s*(\d+)/) || []).slice(1).find(Boolean)) || 1; throw err;
+      }
       const viaProxy = !!res.headers.get('x-proxy');
       const where = kind === 'proxy_error' ? 'Aracı sunucu (Worker) isteği reddetti' : kind === 'upstream_error' ? 'Evren sunucusu hata verdi' : viaProxy ? 'Evren sunucusu hata verdi' : 'Sunucu hata verdi';
       let hint = res.status === 401 || res.status === 403 ? ' Anahtar yanlış ya da süresi dolmuş olabilir (⚙ ayarlarından kontrol et; gerekirse "Anahtar başlığı"nı x-api-key yap).'
@@ -224,10 +279,12 @@ async function send(text) {
         ? 'Bağlantı kurulamadı. İnternetini kontrol et. İnternet varsa, API sunucusu tarayıcıdan gelen isteklere (CORS) izin vermiyor olabilir; bu durumda ⚙ → Gelişmiş → API adresine kendi proxy adresini yazman gerekir.'
         : e.message);
       if (list[list.length - 1].role === 'user') list.pop();   // let the student resend
+      if (e.terms) termsAt = { out, version: e.terms };
     }
   } finally {
     if (raf) cancelAnimationFrame(raf);
     out.classList.remove('typing'); out.innerHTML = md(acc); typeset(out);
+    if (termsAt) termsCard(termsAt.out, termsAt.version, text);
     if (!out.classList.contains('err')) list.push({ role: 'assistant', content: acc });
     busy = null; sendBtn.textContent = 'Gönder'; sendBtn.type = 'submit'; sendBtn.onclick = null;
     msgs.scrollTop = msgs.scrollHeight;
