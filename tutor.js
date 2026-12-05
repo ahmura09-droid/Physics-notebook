@@ -45,7 +45,16 @@ function typeset(el) {
     MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise([el])).catch(() => {});
 }
 
-const chats = {};   // problem id -> [{role, content}]
+const chats = {};   // problem id -> [{role, content}]  (this visit only)
+/* Answers the student chose to keep: saved per problem in this browser, shown again next time and sent as context. */
+const savedKey = id => 'tutor:saved:' + id;
+function loadSaved(id) { try { return JSON.parse(localStorage.getItem(savedKey(id)) || '[]'); } catch (e) { return []; } }
+function storeSaved(id, arr) { try { if (arr.length) localStorage.setItem(savedKey(id), JSON.stringify(arr)); else localStorage.removeItem(savedKey(id)); } catch (e) {} badge(id); }
+function badge(id) {
+  const b = document.getElementById('askBadge'); if (!b) return;
+  const n = loadSaved(id).length; b.hidden = !n; b.textContent = n;
+  b.parentElement.title = 'Anlamadığın yeri sor' + (n ? ' · ' + n + ' kayıtlı cevap' : '');
+}
 let cur = null, panel = null, busy = null;
 
 function build() {
@@ -92,9 +101,21 @@ function build() {
   $('tDel').onclick = () => { set(K.key, ''); $('tKey').value = ''; fillSettings(); note('Anahtar bu cihazdan silindi.'); };
   $('tForm').onsubmit = e => { e.preventDefault(); send($('tIn').value); };
   $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('tIn').value); } });
+  $('tMsgs').onclick = e => {
+    const b = e.target.closest('button[data-save],button[data-del]'); if (!b || !cur) return;
+    const sv = loadSaved(cur.id);
+    if (b.hasAttribute('data-save')) {
+      const qa = b.closest('.tmsg')._qa; if (!qa || sv.some(s => s.a === qa.a)) return;
+      sv.push({ q: qa.q, a: qa.a, t: Date.now() }); storeSaved(cur.id, sv);
+      b.disabled = true; b.textContent = '★ Kaydedildi';
+    } else {
+      sv.splice(+b.dataset.del, 1); storeSaved(cur.id, sv); draw();
+    }
+  };
   $('tChips').onclick = e => { const b = e.target.closest('.tchip'); if (b) send(b.textContent); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
   window.addEventListener('hashchange', close);
+  window.addEventListener('resize', place);
 }
 
 function fillSettings() {
@@ -109,6 +130,7 @@ function showSettings(on) {
   if (on) { fillSettings(); panel.querySelector('#tKey').focus(); }
 }
 function note(t) {
+  if (!t) return;
   const m = panel.querySelector('#tMsgs');
   const d = document.createElement('p'); d.className = 'tsys'; d.textContent = t; m.appendChild(d); m.scrollTop = m.scrollHeight;
 }
@@ -120,22 +142,42 @@ function bubble(role, content) {
   panel.querySelector('#tMsgs').appendChild(d);
   return d;
 }
+function actions(d, q, a) {
+  d._qa = { q, a };
+  const done = loadSaved(cur.id).some(s => s.a === a);
+  d.insertAdjacentHTML('beforeend', '<div class="tact"><button class="tlink" data-save' + (done ? ' disabled>★ Kaydedildi' : '>☆ Cevabı kaydet') + '</button></div>');
+}
 function draw() {
   const m = panel.querySelector('#tMsgs'); m.innerHTML = '';
-  const list = chats[cur.id] || [];
-  if (!list.length) note('Bu sorunun metnini ve sitedeki adım adım çözümünü biliyorum. Hangi adımı ya da kavramı anlamadığını yaz.');
-  list.forEach(x => bubble(x.role, x.content));
+  const list = chats[cur.id] || [], sv = loadSaved(cur.id);
+  if (sv.length) {
+    note('Kaydettiğin cevaplar (' + sv.length + ')');
+    sv.forEach((x, i) => {
+      bubble('user', x.q);
+      const d = bubble('assistant', x.a); d.classList.add('saved');
+      d.insertAdjacentHTML('beforeend', '<div class="tact"><span>★ Kaydedildi · ' + new Date(x.t).toLocaleDateString('tr-TR') + '</span><button class="tlink" data-del="' + i + '">Sil</button></div>');
+    });
+    note(list.length ? '' : 'Bunların üzerine sohbete devam edebilirsin.');
+  } else if (!list.length) note('Bu sorunun metnini, sitedeki çözümünü ve bölümün konu anlatımını biliyorum. Hangi adımı ya da kavramı anlamadığını yaz.');
+  list.forEach((x, i) => { const d = bubble(x.role, x.content); if (x.role === 'assistant' && list[i - 1]) actions(d, list[i - 1].content, x.content); });
   panel.querySelector('#tChips').hidden = list.length > 0;
-  typeset(m); m.scrollTop = m.scrollHeight;
+  typeset(m); m.scrollTop = list.length || !sv.length ? m.scrollHeight : 0;
 }
 
+function place() {   // open over the problem area (desktop); bottom sheet on phones
+  if (!panel || panel.hidden) return;
+  const a = cur && cur.anchor && document.body.contains(cur.anchor) ? cur.anchor.getBoundingClientRect() : null;
+  if (!a || innerWidth <= 600) { panel.style.left = panel.style.width = ''; return; }
+  const left = Math.max(8, a.left), width = Math.max(320, Math.min(a.width, innerWidth - left - 8));
+  panel.style.left = left + 'px'; panel.style.width = width + 'px';
+}
 function open(ctx) {
   if (!panel) build();
   if (!cur || cur.id !== ctx.id) { if (busy) busy.abort(); }
   cur = ctx; chats[ctx.id] = chats[ctx.id] || [];
   panel.querySelector('#tTitle').textContent = ctx.title;
   panel.hidden = false; document.body.classList.add('tutor-open');
-  draw();
+  place(); draw(); badge(ctx.id);
   if (!cfg().key) showSettings(true); else { showSettings(false); panel.querySelector('#tIn').focus(); }
 }
 function close() { if (!panel || panel.hidden) return; panel.hidden = true; document.body.classList.remove('tutor-open'); }
@@ -148,7 +190,8 @@ function system(ctx) {
     '- Be concise and focused on their exact question. Follow the method and notation of the site solution, and point to its steps, equations and note pages when useful.\n' +
     '- If they ask for a hint, give only the next idea, not the final answer.\n' +
     '- Write all math in LaTeX: $...$ inline, $$...$$ for display. Do not use HTML.\n' +
-    '- If you think the site solution has a mistake, say so carefully and explain why.\n\n' + ctx.text;
+    '- If you think the site solution has a mistake, say so carefully and explain why.\n' +
+    '- The conversation may begin with earlier answers the student saved; build on them.\n\n' + ctx.text;
 }
 
 function apiRoot(base) { return (base || DEF.base).replace(/\/+$/, '').replace(/\/v1(\/messages)?$/, ''); }
@@ -211,6 +254,10 @@ function endpoint(base) {
   return base + (/\/v1$/.test(base) ? '/messages' : '/v1/messages');
 }
 
+function history(list) {
+  const sv = loadSaved(cur.id).filter(s => !list.some(x => x.content === s.a));
+  return sv.flatMap(s => [{ role: 'user', content: s.q }, { role: 'assistant', content: s.a }]).concat(list.map(x => ({ role: x.role, content: x.content })));
+}
 async function send(text) {
   text = String(text || '').trim();
   const inp = panel.querySelector('#tIn');
@@ -239,7 +286,7 @@ async function send(text) {
   try {
     const res = await fetch(endpoint(c.base), {
       method: 'POST', headers, signal: ctrl.signal,
-      body: JSON.stringify({ model: c.model, max_tokens: 8192, stream: true, system: system(cur), messages: list.map(x => ({ role: x.role, content: x.content })) })
+      body: JSON.stringify({ model: c.model, max_tokens: 8192, stream: true, system: system(cur), messages: history(list) })
     });
     if (!res.ok) {
       let msg = '', kind = '';
@@ -297,11 +344,11 @@ async function send(text) {
     if (raf) cancelAnimationFrame(raf);
     acc = noThink(acc); out.classList.remove('typing'); out.innerHTML = md(acc); typeset(out);
     if (termsAt) termsCard(termsAt.out, termsAt.version, text);
-    if (!out.classList.contains('err')) list.push({ role: 'assistant', content: acc });
+    if (!out.classList.contains('err') && !termsAt) { list.push({ role: 'assistant', content: acc }); if (acc && acc !== '_(durduruldu)_') actions(out, text, acc); }
     busy = null; sendBtn.textContent = 'Gönder'; sendBtn.type = 'submit'; sendBtn.onclick = null;
     msgs.scrollTop = msgs.scrollHeight;
   }
 }
 
-window.TUTOR = { open, close };
+window.TUTOR = { open, close, badge };
 })();

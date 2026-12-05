@@ -180,7 +180,8 @@ function viewProblem(ch, n) {
     '<div class="qbar"><span class="tag">' + esc(ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
       (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(plab(ch, prev)) + '</a> ' : '') +
       (next ? '<a class="btn" href="' + link(next) + '">' + esc(plab(ch, next)) + ' ›</a>' : '') + '</span></div>' +
-    '<div class="inkfit"><div class="sheet" id="sheet">' +
+    '<div class="inkfit"><div class="tfabwrap"><button class="tfab" id="askBtn" title="Anlamadığın yeri sor" aria-label="Anlamadığın yeri sor"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.2" r=".4" fill="currentColor" stroke="currentColor"/></svg><span class="tbadge" id="askBadge" hidden></span></button></div>' +
+    '<div class="sheet" id="sheet">' +
       '<div class="qtext"><span class="qn">' + esc(plab(ch, p)) + '</span>' + fmt(p.q, ch.course) +
         (p.fig ? '<img class="qfig" alt="Figure for problem ' + esc(plab(ch, p)) + '" src="figs/' + ch.course + '/' + esc(p.fig) + '">' : '') + '</div>' +
       '<div class="padarea" id="padarea"></div>' +
@@ -188,7 +189,7 @@ function viewProblem(ch, n) {
     '</div></div>' +
     '<div class="padmore"><button class="btn" id="padMore">Add space below</button></div>' +
     '<p class="padhint">Write anywhere on the question or the grid with the S Pen. The line gets thicker the harder you press. Your hand can rest on the screen, and a finger swipe scrolls the page without drawing. Hold the pen button to erase.</p>' +
-    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button> <button class="btn askbtn" id="askBtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Anlamadığın yeri sor</button></div>' +
+    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button></div>' +
     '<div class="sol" id="sol" hidden>' + fmt(p.sol, ch.course) + '</div>' +
     '<div class="navrow">' + (prev ? '<a class="btn" href="' + link(prev) + '">‹ Previous problem</a>' : '<span></span>') +
       '<a class="btn" href="#' + ch.course + '-' + ch.id + '-problems">All problems</a>' +
@@ -200,8 +201,9 @@ function viewProblem(ch, n) {
   });
   document.getElementById('askBtn').addEventListener('click', () => {
     if (!window.TUTOR) return;
-    TUTOR.open({ id: pid, title: ptitle(ch, p), text: tutorText(ch, p) });
+    TUTOR.open({ id: pid, title: ptitle(ch, p), text: tutorText(ch, p), anchor: app.querySelector('.inkfit') });
   });
+  if (window.TUTOR) TUTOR.badge(pid);
   if (reopenSol) { reopenSol = false; sol.hidden = false; sb.textContent = 'Hide solution'; sb.setAttribute('aria-expanded', true); typeset(sol); }
   typeset(app.querySelector('.qtext'));
   curPad = Pad(document.getElementById('sheet'), document.getElementById('padarea'), document.getElementById('ink'), pid);
