@@ -84,7 +84,10 @@ function tutorText(ch, p) {
   return 'Course: ' + c.code + ' ' + c.name + '\nChapter ' + ch.id + ': ' + ch.title +
     '\nProblem: ' + ptitle(ch, p) + ' (' + ch.problemBook + ', ' + p.sec + (p.level ? ', level: ' + p.level : '') + (p.topic ? ', topic: ' + p.topic : '') + ')' +
     '\n\nPROBLEM STATEMENT:\n' + aiText(p.q, ch.course) + (p.fig ? '\n(The problem has a figure that you cannot see; ask the student to describe it if it matters.)' : '') +
-    '\n\nSTEP-BY-STEP SOLUTION SHOWN ON THE SITE:\n' + aiText(p.sol, ch.course);
+    '\n\nSTEP-BY-STEP SOLUTION SHOWN ON THE SITE:\n' + aiText(p.sol, ch.course) +
+    '\n\nOTHER PROBLEMS IN THIS CHAPTER: ' + ch.problems.filter(x => x !== p).map(x => ptitle(ch, x) + (x.topic ? ' (' + x.topic + ')' : '')).join('; ') +
+    '\n\nCHAPTER ' + ch.id + ' THEORY PAGE ON THE SITE (lecture-note summary; equation numbers match the site):\n' +
+    (ch.sections || []).map(x => '## ' + x.title + (x.pages ? ' (Book pp. ' + x.pages + ')' : '') + '\n' + aiText(x.html, ch.course)).join('\n\n');
 }
 
 function typeset(el) {

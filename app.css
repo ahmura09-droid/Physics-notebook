@@ -185,6 +185,7 @@ body.focus.has-tools .tools{top:50%}
 .ttext{white-space:pre-wrap;max-height:260px;overflow-y:auto;font-size:13.5px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
 .tmsg .trow{margin-top:6px}
 .tmsg.err{border-color:var(--coral);background:var(--coralsoft)}
+.twait{color:var(--muted)}.twait small{font-size:12.5px}
 .tmsg.typing:empty::after{content:'yazıyor…';color:var(--muted)}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.tchips[hidden]{display:none}
 .tchip{font:inherit;font-size:13.5px;font-weight:600;padding:6px 11px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}

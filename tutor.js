@@ -39,6 +39,7 @@ function md(text) {
     .replace(/<p>\u0000(\d+)\u0000<\/p>/g, (m, i) => /^<pre>/.test(math[+i]) ? math[+i] : m)
     .replace(/\u0000(\d+)\u0000/g, (m, i) => /^<pre>/.test(math[+i]) ? math[+i] : esc(math[+i]));
 }
+const noThink = a => String(a).replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/^\s+/, '');   // some models stream their reasoning inside <think> tags
 function typeset(el) {
   if (window.MathJax && MathJax.startup && MathJax.startup.promise)
     MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise([el])).catch(() => {});
@@ -142,7 +143,7 @@ function close() { if (!panel || panel.hidden) return; panel.hidden = true; docu
 function system(ctx) {
   return 'You are a patient, friendly physics tutor inside a university physics study website. ' +
     'The student is looking at ONE problem; its statement and the step-by-step solution shown on the site are below, with the references the site cites ' +
-    '(lecture-note pages and textbook equations). Help the student understand the part they are stuck on.\n' +
+    '(lecture-note pages and textbook equations), followed by the theory page of the same chapter. Help the student understand the part they are stuck on, using the theory page when it helps.\n' +
     'Rules:\n- Reply in the language the student writes in (usually Turkish). Keep physics terms clear; you may give the English term in parentheses.\n' +
     '- Be concise and focused on their exact question. Follow the method and notation of the site solution, and point to its steps, equations and note pages when useful.\n' +
     '- If they ask for a hint, give only the next idea, not the final answer.\n' +
@@ -226,13 +227,19 @@ async function send(text) {
   const ctrl = new AbortController(); busy = ctrl;
   sendBtn.textContent = 'Durdur'; sendBtn.type = 'button'; sendBtn.onclick = () => ctrl.abort();
   const headers = authHeaders(c, true);
-  let acc = '', raf = 0, termsAt = null;
-  const paint = () => { raf = 0; out.innerHTML = md(acc); const near = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 120; if (near) msgs.scrollTop = msgs.scrollHeight; };
+  let acc = '', raf = 0, termsAt = null, thinking = false, stop = '';
+  const t0 = Date.now();
+  const tick = setInterval(() => {   // show that the model is working (thinking models can be silent for a while)
+    if (noThink(acc)) return;
+    const sec = Math.round((Date.now() - t0) / 1000);
+    out.innerHTML = '<p class="twait">' + (thinking ? 'Düşünüyor' : 'Bekleniyor') + '… ' + sec + ' sn' + (sec > 40 ? '<br><small>Bu model yavaş olabilir. ⚙ → Gelişmiş\'ten daha hızlı bir model seçebilirsin.</small>' : '') + '</p>';
+  }, 1000);
+  const paint = () => { raf = 0; if (!noThink(acc)) { thinking = true; return; } out.innerHTML = md(noThink(acc)); const near = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 120; if (near) msgs.scrollTop = msgs.scrollHeight; };
   const add = t => { acc += t; if (!raf) raf = requestAnimationFrame(paint); };
   try {
     const res = await fetch(endpoint(c.base), {
       method: 'POST', headers, signal: ctrl.signal,
-      body: JSON.stringify({ model: c.model, max_tokens: 2048, stream: true, system: system(cur), messages: list.map(x => ({ role: x.role, content: x.content })) })
+      body: JSON.stringify({ model: c.model, max_tokens: 8192, stream: true, system: system(cur), messages: list.map(x => ({ role: x.role, content: x.content })) })
     });
     if (!res.ok) {
       let msg = '', kind = '';
@@ -265,11 +272,15 @@ async function send(text) {
           const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
           let ev; try { ev = JSON.parse(d); } catch (e) { continue; }
           if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') add(ev.delta.text);
+          else if (ev.type === 'content_block_start' && ev.content_block && /thinking/.test(ev.content_block.type)) thinking = true;
+          else if (ev.type === 'content_block_delta' && ev.delta && /thinking/.test(ev.delta.type)) thinking = true;
+          else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
           else if (ev.type === 'error') throw new Error('Sunucu hatası: ' + ((ev.error && ev.error.message) || 'bilinmiyor'));
         }
       }
     }
-    if (!acc.trim()) throw new Error('Boş cevap geldi. Model adını kontrol et (⚙ → Gelişmiş).');
+    acc = noThink(acc);
+    if (!acc.trim()) throw new Error(stop === 'max_tokens' ? 'Model cevap yazmadan düşünme sınırına ulaştı. Daha kısa bir soru dene ya da ⚙ → Gelişmiş\'ten başka bir model seç.' : 'Boş cevap geldi. Model adını kontrol et (⚙ → Gelişmiş).');
   } catch (e) {
     if (e.name === 'AbortError') { if (!acc) acc = '_(durduruldu)_'; }
     else {
@@ -282,8 +293,9 @@ async function send(text) {
       if (e.terms) termsAt = { out, version: e.terms };
     }
   } finally {
+    clearInterval(tick);
     if (raf) cancelAnimationFrame(raf);
-    out.classList.remove('typing'); out.innerHTML = md(acc); typeset(out);
+    acc = noThink(acc); out.classList.remove('typing'); out.innerHTML = md(acc); typeset(out);
     if (termsAt) termsCard(termsAt.out, termsAt.version, text);
     if (!out.classList.contains('err')) list.push({ role: 'assistant', content: acc });
     busy = null; sendBtn.textContent = 'Gönder'; sendBtn.type = 'submit'; sendBtn.onclick = null;
