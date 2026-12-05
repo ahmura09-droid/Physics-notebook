@@ -15,26 +15,47 @@ export default {
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'content-type, authorization, x-api-key, anthropic-version',
       'Access-Control-Max-Age': '86400',
+      'Access-Control-Expose-Headers': 'x-proxy',
       'Vary': 'Origin'
     };
     const reply = (status, msg) => new Response(JSON.stringify({ type: 'error', error: { type: 'proxy_error', message: msg } }),
-      { status, headers: { ...cors, 'content-type': 'application/json' } });
+      { status, headers: { ...cors, 'content-type': 'application/json', 'x-proxy': 'evren-proxy' } });
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname;
-    if (req.method === 'GET' && path === '/') return new Response('Evren proxy çalışıyor.', { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8' } });
+    if (req.method === 'GET' && path === '/') return new Response('Evren proxy çalışıyor (v1.1).', { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8' } });
     if (req.method !== 'POST' || !/\/v1\/messages$/.test(path)) return reply(404, 'Only POST /v1/messages is supported.');
-    if (!ok) return reply(403, 'This proxy only serves the study site.');
+    if (!ok) return reply(403, 'This proxy only serves the study site; this request came from ' + (origin || 'an unknown address') + '.');
 
-    const h = new Headers({ 'content-type': 'application/json', 'anthropic-version': req.headers.get('anthropic-version') || '2023-06-01' });
-    for (const k of ['authorization', 'x-api-key']) { const v = req.headers.get(k); if (v) h.set(k, v); }
+    const body = await req.text();
+    const key = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || req.headers.get('x-api-key') || '';
+    if (!key) return reply(401, 'No API key was sent.');
+    const first = req.headers.get('x-api-key') ? 'x-api-key' : 'bearer';
+    const call = mode => {
+      const h = new Headers({ 'content-type': 'application/json', 'anthropic-version': req.headers.get('anthropic-version') || '2023-06-01',
+        'user-agent': req.headers.get('user-agent') || 'evren-proxy/1.1' });
+      if (mode === 'bearer') h.set('authorization', 'Bearer ' + key); else h.set('x-api-key', key);
+      return fetch((env && env.TARGET) || TARGET + '/v1/messages', { method: 'POST', headers: h, body });
+    };
     let up;
     try {
-      up = await fetch((env && env.TARGET) || TARGET + '/v1/messages', { method: 'POST', headers: h, body: req.body });
+      up = await call(first);
+      if (up.status === 401 || up.status === 403) {   // some gateways want the other key header: try it once
+        const again = await call(first === 'bearer' ? 'x-api-key' : 'bearer');
+        if (again.ok) up = again;
+      }
     } catch (e) {
       return reply(502, 'Proxy could not reach the Evren server: ' + (e && e.message || e));
     }
+    if (!up.ok) {   // say clearly that the error came from Evren, with the start of its answer
+      const t = await up.text();
+      let m = t; try { const j = JSON.parse(t); m = (j.error && (j.error.message || j.error.type)) || j.message || t; } catch (e) {}
+      m = String(m).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+      return new Response(JSON.stringify({ type: 'error', error: { type: 'upstream_error', message: 'Evren answered ' + up.status + (m ? ': ' + m : '') } }),
+        { status: up.status, headers: { ...cors, 'content-type': 'application/json', 'x-proxy': 'evren-proxy' } });
+    }
     const out = new Headers(cors);
+    out.set('x-proxy', 'evren-proxy');
     for (const k of ['content-type', 'cache-control', 'request-id']) { const v = up.headers.get(k); if (v) out.set(k, v); }
     return new Response(up.body, { status: up.status, headers: out });
   }

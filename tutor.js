@@ -183,10 +183,16 @@ async function send(text) {
       body: JSON.stringify({ model: c.model, max_tokens: 2048, stream: true, system: system(cur), messages: list.map(x => ({ role: x.role, content: x.content })) })
     });
     if (!res.ok) {
-      let msg = ''; try { const j = await res.json(); msg = (j.error && (j.error.message || j.error.type)) || j.message || JSON.stringify(j); } catch (e) {}
-      const hint = res.status === 401 || res.status === 403 ? ' Anahtar yanlış ya da süresi dolmuş olabilir (⚙ ayarlarından kontrol et; gerekirse "Anahtar başlığı"nı x-api-key yap).'
+      let msg = '', kind = '';
+      try { const t = await res.text(); msg = t; try { const j = JSON.parse(t); kind = (j.error && j.error.type) || ''; msg = (j.error && (j.error.message || j.error.type)) || j.message || t; } catch (e) {} } catch (e) {}
+      msg = String(msg).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+      const viaProxy = !!res.headers.get('x-proxy');
+      const where = kind === 'proxy_error' ? 'Aracı sunucu (Worker) isteği reddetti' : kind === 'upstream_error' ? 'Evren sunucusu hata verdi' : viaProxy ? 'Evren sunucusu hata verdi' : 'Sunucu hata verdi';
+      let hint = res.status === 401 || res.status === 403 ? ' Anahtar yanlış ya da süresi dolmuş olabilir (⚙ ayarlarından kontrol et; gerekirse "Anahtar başlığı"nı x-api-key yap).'
         : res.status === 404 ? ' API adresi ya da model adı yanlış olabilir (⚙ → Gelişmiş).' : res.status === 429 ? ' Çok fazla istek; biraz bekleyip tekrar dene.' : '';
-      throw new Error('Sunucu hata verdi (' + res.status + ')' + (msg ? ': ' + msg : '') + '.' + hint);
+      if (kind === 'proxy_error' && res.status === 403) hint = ' Siteyi https://ahmura09-droid.github.io adresinden açtığından emin ol.';
+      if (kind === 'upstream_error' && res.status === 403 && !/key|token|auth|anahtar/i.test(msg)) hint = ' Anahtar doğruysa Evren, Cloudflare üzerinden gelen istekleri engelliyor olabilir.';
+      throw new Error(where + ' (' + res.status + ')' + (msg ? ': ' + msg : '') + '.' + hint);
     }
     if (/json/.test(res.headers.get('content-type') || '')) {
       const j = await res.json();
