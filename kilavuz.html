@@ -62,13 +62,13 @@ main{max-width:760px}
 <section class="sec" id="yol">
 <h2>Bağlantı yolu: iki seçenek</h2>
 <p>Evren'in sunucusu tarayıcıdan gelen isteklere doğrudan izin vermiyor. Bu yüzden istekler küçük bir aracı sunucu (Cloudflare Worker) üzerinden gider. İki seçeneğin var:</p>
-<div class="box ex"><b>A) Hiçbir şey kurma (en kolayı).</b> Site varsayılan olarak sitenin sahibinin kurduğu aracı sunucuyu kullanır: <code>https://evren-proxy.ahmura09.workers.dev</code>. 3. adımdan sonra başka bir şey yapmana gerek yok. Bu aracı sunucu anahtarını kaydetmez, sadece Evren'e iletir. Kodu herkese açık: <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a>. Ama anahtarın onun üzerinden geçtiği için sitenin sahibine güvenmen gerekir.</div>
+<div class="box ex"><b>A) Hiçbir şey kurma (en kolayı).</b> Site, sitenin sahibinin kurduğu aracı sunucuyu kullanacak şekilde hazır ayarlı; adres girmene gerek yok. 3. adımdan sonra başka bir şey yapmana gerek yok. Bu aracı sunucu anahtarını kaydetmez, sadece Evren'e iletir. Kodu herkese açık: <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a>. Ama anahtarın onun üzerinden geçtiği için sitenin sahibine güvenmen gerekir.</div>
 <div class="box tip"><b>B) Kendi aracı sunucunu kur (yaklaşık 5 dakika, ücretsiz).</b> Anahtarın sadece senin kurduğun sunucudan geçer.
 <ol>
   <li><a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com/sign-up</a> adresinden ücretsiz hesap aç ve e-postanı doğrula. Doğrulamadan deploy edemezsin.</li>
   <li>Sol menüde <b>Compute (Workers)</b> → <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Start with Hello World!</b> seç. Bir ad ver (ör. <code>evren-proxy</code>) ve <b>Deploy</b>'a bas.</li>
   <li><b>Edit code</b>'a bas. Editördeki kodun hepsini sil (Ctrl+A, Delete) ve <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a> sayfasındaki kodu (sağ üstteki kopyala düğmesiyle) yapıştır. Sağ üstteki <b>Deploy</b>'a bas. Bunu bilgisayardan yapmak daha kolay.</li>
-  <li>Sana verilen <code>https://....workers.dev</code> adresini tarayıcıda aç. "Evren proxy çalışıyor" yazmalı.</li>
+  <li>Sana verilen adresi (ör. <code>https://evren-proxy.&lt;senin-adın&gt;.workers.dev</code>) tarayıcıda aç. "Evren proxy çalışıyor" yazmalı.</li>
   <li>Sitede panelde ⚙ → <b>Gelişmiş</b> → <b>API adresi</b> kutusuna bu adresi yapıştır ve <b>Kaydet</b>'e bas.</li>
 </ol></div>
 </section>
