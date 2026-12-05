@@ -11,7 +11,7 @@ P.push({ n: 1, level: 'Example', topic: 'An elementary dice problem', sec: 'Sect
 q: R`What is the probability of throwing a total of 6 points or less with 3 dice?`,
 sol: meth(R`Method: all $6^3 = 216$ outcomes are equally likely and mutually exclusive; count the favorable ones and add.`) +
 st('@@k:2.5@@', R`Independent dice: each ordered triple has probability $(1/6)^3 = 1/216$.`) +
-st('', R`Count ordered triples $(a,b,c)$, each $\ge1$, with sum $s$: the number is $\dbinom{s-1}{2}$. Sum 3: 1; sum 4: 3; sum 5: 6; sum 6: 10.`) +
+st('@@k:2.4@@', R`Count ordered triples $(a,b,c)$, each $\ge1$, with sum $s$: the number is $\dbinom{s-1}{2}$. Sum 3: 1; sum 4: 3; sum 5: 6; sum 6: 10.`) +
 st('@@k:2.4@@', R`Total: $1 + 3 + 6 + 10 = 20$ outcomes, so $P = \dfrac{20}{216} = \dfrac5{54}$.`) +
 ans(R`$P = 5/54 \approx 0.092$`) });
 
@@ -28,8 +28,8 @@ q: R`A man starts out from a lamppost in the middle of a street, taking steps of
 sol: meth(R`Method: the walk is the spin problem in disguise. Displacement $m\ell$ with $m = n - n'$; he is back at the post when $m = 0$, i.e. $n = N/2$.`) +
 st('@@k:2.24@@ @@k:2.26@@', R`$m = 2n - N = 0\Rightarrow n = n' = N/2$.`) +
 st('@@k:2.16@@', R`(a) $N$ even: $P'(0) = P\!\left(\tfrac N2\right) = \dfrac{N!}{[(N/2)!]^2}\left(\dfrac12\right)^N$.`) +
-st('', R`(b) $N$ odd: $N/2$ is not an integer, so $m = 2n - N$ is always odd and never 0. $P = 0$.`) +
-st('', R`Check, $N = 4$: $\dfrac{4!}{2!\,2!}\cdot\dfrac1{16} = \dfrac6{16}$.`) +
+st('@@k:2.24@@', R`(b) $N$ odd: $N/2$ is not an integer, so $m = 2n - N$ is always odd and never 0. $P = 0$.`) +
+st('@@k:2.16@@', R`Check, $N = 4$: $\dfrac{4!}{2!\,2!}\cdot\dfrac1{16} = \dfrac6{16}$.`) +
 ans(R`(a) $\dfrac{N!}{[(N/2)!]^2}\,2^{-N}$ &nbsp; (b) 0`) });
 
 P.push({ n: 9, level: 'Medium', topic: 'Mean values for a single spin', sec: 'Section 2.5 Calculation of mean values for a spin system',
@@ -53,11 +53,11 @@ ans(R`(a) $\bar\mu = 0$, $\overline{\mu^2} = 2p\mu_0^2$ &nbsp; (b) $2p\mu_0^2$ &
 P.push({ n: 7, level: 'Hard', topic: 'One-dimensional diffusion of an atom', sec: 'Section 2.5 Calculation of mean values for a spin system',
 q: R`Consider a thin copper wire stretched out along the $x$ axis. A few of the copper atoms, located near $x = 0$, are made radioactive. When the temperature of the wire is raised, each atom can jump to an adjacent lattice site, either to the right ($+x$) or to the left ($-x$), with equal probability. The lattice sites are separated by a distance $\ell$. One has to wait a time $\tau$ before a given atom jumps to an adjacent site. The wire is raised to a high temperature at $t = 0$ and kept there; assume $t\gg\tau$. (a) Let $\mathcal P(x)\,dx$ denote the probability that a radioactive atom is found between $x$ and $x + dx$ after a time $t$. Describe roughly how $\mathcal P(x)$ looks (1) shortly after $t = 0$; (2) after a moderately long time; (3) after an extremely long time. (b) What is the mean displacement $\bar x$ of a radioactive atom after a time $t$? (c) Find an explicit expression for the standard deviation $\Delta^*x$ of the displacement after a time $t$.`,
 sol: meth(R`Method: diffusion is a random walk. In time $t$ the atom makes $N = t/\tau$ independent jumps of length $\ell$ with $p = q = \tfrac12$; its displacement is $x = m\ell$.`) +
-st('', R`$N = t/\tau$ steps, $x = m\ell$ with $m = n - n'$, exactly as for the spin moment $M = m\mu_0$ @@k:2.22@@.`) +
+st('@@k:2.24@@', R`$N = t/\tau$ steps, $x = m\ell$ with $m = n - n'$, exactly as for the spin moment $M = m\mu_0$ @@k:2.22@@.`) +
 st('@@k:2.58@@', R`(b) Mean: $\bar m = N(p - q) = 0$, so $\bar x = 0$ (no preferred direction).`) +
 st('@@k:2.59@@', R`(c) $\overline{(\Delta m)^2} = 4Npq = N$, so $\overline{(\Delta x)^2} = N\ell^2 = \dfrac t\tau\ell^2$ and $\Delta^*x = \ell\sqrt{t/\tau}$.`) +
 st('@@k:2.76@@', R`(a) $\mathcal P(x)$ is always symmetric about $x = 0$ and normalized to 1. (1) Just after $t = 0$: a tall narrow peak at $x = 0$. (2) Later: a bell-shaped curve centered at 0 with width $\sim\ell\sqrt{t/\tau}$, lower in height. (3) Very long time: very broad and flat; the atoms are spread almost uniformly along the wire.`) +
-st('', R`Note the width grows like $\sqrt t$, not like $t$: typical of diffusion.`) +
+st('@@k:2.53@@', R`Note the width grows like $\sqrt t$, not like $t$: typical of diffusion.`) +
 ans(R`(b) $\bar x = 0$ &nbsp; (c) $\Delta^*x = (t/\tau)^{1/2}\,\ell$`) });
 
 window.SITE.add(ch);

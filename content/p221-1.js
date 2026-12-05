@@ -66,7 +66,7 @@ window.__p221_1 = {
 ` },
 { id: 's3', title: '1.3 Further illustrations', pages: '29–31', html: R`
 <p class="ref">Reif Sec. 1.3, pp. 29–31. Same argument as Sec. 1.2, applied to other systems.</p>
-<p>A swinging pendulum slows down in air, heat flows from hot to cold, a spin system with all moments aligned becomes random. In each case the "ordered" situation decays because random situations can be realized in overwhelmingly more ways (more configurations), exactly as $C(n)$ in (1.4) is largest for the even split.</p>
+<p>A swinging pendulum slows down in air, heat flows from hot to cold, a spin system with all moments aligned becomes random. In each case the "ordered" situation decays because random situations can be realized in overwhelmingly more ways (more configurations), exactly as $C(n)$ in @@e:1.4@@ is largest for the even split.</p>
 ` },
 { id: 's4', title: '1.4 Properties of the equilibrium situation', pages: '31–35', html: R`
 <p class="ref">Reif Sec. 1.4, pp. 31–35. Leads to temperature (Sec. 4.3, @@e:p221:4.16@@).</p>
@@ -78,7 +78,7 @@ window.__p221_1 = {
 <div class="deriv"><div class="dh">Where (1.9) comes from (Reif p. 34: physical reasoning; proved for collisions in Prob. 1.9)</div>
 <p>Energy moves between the gases through many random molecular collisions with the partition. The most random (equilibrium) situation is the one in which no gas is favored: on the average a molecule of $A$ carries the same energy as one of $A'$. Prob. 1.9 checks this by averaging the energy transfer in a two-atom collision, which vanishes only when the average energies are equal, even for different masses.</p></div>
 @@E:1.9@@
-<p>So the average energy per molecule is a quantity that becomes equal for systems in equilibrium with each other. This is the first idea behind <b>temperature</b>; Chapter 4 replaces it with the exact definition (4.12).</p>
+<p>So the average energy per molecule is a quantity that becomes equal for systems in equilibrium with each other. This is the first idea behind <b>temperature</b>; Chapter 4 replaces it with the exact definition @@e:4.12@@.</p>
 ` },
 { id: 's5', title: '1.5 Heat, work, and temperature', pages: '35–39', html: R`
 <p class="ref">Reif Sec. 1.5, pp. 35–39. Generalized in Sec. 3.7 (@@e:p221:3.53@@) and Sec. 5.3.</p>
@@ -86,11 +86,11 @@ window.__p221_1 = {
 <ul><li><b>Work</b> $W$: energy transfer that comes with a change of an <b>external parameter</b> (a macroscopic quantity we control, such as the volume set by a piston or an applied magnetic field).</li>
 <li><b>Heat</b> $Q$: energy transfer with all external parameters fixed (a <b>thermal interaction</b>). Sign: $Q > 0$ means the system absorbs energy.</li></ul>
 <div class="deriv"><div class="dh">Derivation of (1.13)–(1.15) (Reif p. 36)</div>
-<p>Let $A$ and $A'$ interact thermally, the pair being isolated. Write $E_i$, $E_f$ for the initial and final energies of $A$ (and $E_i'$, $E_f'$ for $A'$). Energy conservation (1.8) gives $E_f + E_f' = E_i + E_i'$. Moving terms:</p></div>
+<p>Let $A$ and $A'$ interact thermally, the pair being isolated. Write $E_i$, $E_f$ for the initial and final energies of $A$ (and $E_i'$, $E_f'$ for $A'$). Energy conservation @@e:1.8@@ gives $E_f + E_f' = E_i + E_i'$. Moving terms:</p></div>
 @@E:1.13@@
 <p>where $\Delta E = E_f - E_i$. Since no external parameter changes, the whole energy change is heat; this is the definition of $Q$:</p>
 @@E:1.15@@
-<p>Substituting $Q = \Delta E$ and $Q' = \Delta E'$ into (1.13):</p>
+<p>Substituting $Q = \Delta E$ and $Q' = \Delta E'$ into @@e:1.13@@:</p>
 @@E:1.14@@
 <p>The heat absorbed by one system equals the heat given off by the other. The system that gives off heat is called the "hotter" one.</p>
 <div class="box"><p><b>Thermometer</b> (definition): a small system with one easily read macroscopic parameter (e.g. the length of a mercury column). Put in contact with a system, it reaches equilibrium and its reading then characterizes the system.</p></div>
@@ -110,28 +110,28 @@ window.__p221_1 = {
 @@E:1.18@@
 <div class="deriv"><div class="dh">Derivation of (1.19)–(1.21) (Reif pp. 40–41)</div>
 <p>1. A molecule hitting the wall with momentum $m\bar v$ bounces back with $-m\bar v$, so the wall receives momentum $2m\bar v$ per hit.</p>
-<p>2. Force = momentum delivered per unit time (Newton's second law). Per unit area: $\bar p \approx (2m\bar v)\times\mathcal J_0 = (2m\bar v)(\tfrac16n\bar v)$, which gives (1.19).</p>
-<p>3. The kinetic energy of a molecule is $\tfrac12mv^2$, so with all speeds $\approx\bar v$ we get (1.20).</p>
-<p>4. In (1.19) write $\tfrac13nm\bar v^2 = \tfrac23n\left(\tfrac12m\bar v^2\right)$ and use (1.20): this is (1.21).</p></div>
+<p>2. Force = momentum delivered per unit time (Newton's second law). Per unit area: $\bar p \approx (2m\bar v)\times\mathcal J_0 = (2m\bar v)(\tfrac16n\bar v)$, which gives @@e:1.19@@.</p>
+<p>3. The kinetic energy of a molecule is $\tfrac12mv^2$, so with all speeds $\approx\bar v$ we get @@e:1.20@@.</p>
+<p>4. In @@e:1.19@@ write $\tfrac13nm\bar v^2 = \tfrac23n\left(\tfrac12m\bar v^2\right)$ and use @@e:1.20@@: this is @@e:1.21@@.</p></div>
 @@E:1.19@@
 @@E:1.20@@
 @@E:1.21@@
-<p>Only the number density and the mean energy appear, not the kind of molecule. The careful calculation (Prob. 3.6 with quantum states; Sec. 4.8 with $\bar\epsilon = \tfrac32kT$) gives exactly the same result as (1.21); the factor $\tfrac16$ in (1.18), however, becomes $\tfrac14$ (Sec. 6.4).</p>
+<p>Only the number density and the mean energy appear, not the kind of molecule. The careful calculation (Prob. 3.6 with quantum states; Sec. 4.8 with $\bar\epsilon = \tfrac32kT$) gives exactly the same result as @@e:1.21@@; the factor $\tfrac16$ in @@e:1.18@@, however, becomes $\tfrac14$ (Sec. 6.4).</p>
 <p><b>Numbers for N$_2$ at room temperature and 1 atm.</b> Avogadro's number $N_a$ is the number of molecules in one mole (measured experimentally):</p>
 @@E:1.26@@
 <div class="deriv"><div class="dh">Derivation of (1.27), (1.28), (1.30) (Reif pp. 42–43: from measured data)</div>
-<p>1. <b>Observation:</b> 1 liter ($10^3$ cm³) of N$_2$ at room conditions has a mass of about 1.15 g. A mole of N$_2$ (molecular weight 28) has mass 28 g, so 1.15 g holds $\dfrac{1.15}{28}\times6.02\times10^{23} = 2.47\times10^{22}$ molecules. Dividing by $10^3$ cm³ gives (1.27).</p>
-<p>2. Solve (1.21) for the energy with $\bar p = 10^6$ dyne/cm² (1 atm): $\overline{\epsilon^{(k)}} = \tfrac32\bar p/n = \tfrac32(10^6)/(2.5\times10^{19})$, which is (1.28).</p>
-<p>3. Mass of one molecule: $m = 28/N_a = 4.65\times10^{-23}$ g. From (1.20): $\bar v = \sqrt{2\overline{\epsilon^{(k)}}/m} = \sqrt{2(6.0\times10^{-14})/(4.65\times10^{-23})}$, which is (1.30), about the speed of sound.</p></div>
+<p>1. <b>Observation:</b> 1 liter ($10^3$ cm³) of N$_2$ at room conditions has a mass of about 1.15 g. A mole of N$_2$ (molecular weight 28) has mass 28 g, so 1.15 g holds $\dfrac{1.15}{28}\times6.02\times10^{23} = 2.47\times10^{22}$ molecules. Dividing by $10^3$ cm³ gives @@e:1.27@@.</p>
+<p>2. Solve @@e:1.21@@ for the energy with $\bar p = 10^6$ dyne/cm² (1 atm): $\overline{\epsilon^{(k)}} = \tfrac32\bar p/n = \tfrac32(10^6)/(2.5\times10^{19})$, which is @@e:1.28@@.</p>
+<p>3. Mass of one molecule: $m = 28/N_a = 4.65\times10^{-23}$ g. From @@e:1.20@@: $\bar v = \sqrt{2\overline{\epsilon^{(k)}}/m} = \sqrt{2(6.0\times10^{-14})/(4.65\times10^{-23})}$, which is @@e:1.30@@, about the speed of sound.</p></div>
 @@E:1.27@@
 @@E:1.28@@
 @@E:1.30@@
 <p><b>Mean free path.</b> Symbols: $a$ = radius of a molecule (modeled as a hard sphere, $a\approx10^{-8}$ cm); $\sigma$ = <b>total cross section</b> (effective target area); $l$ = <b>mean free path</b> (average distance traveled between collisions).</p>
 <div class="deriv"><div class="dh">Derivation of (1.31)–(1.33) (Reif pp. 43–44)</div>
-<p>1. Two hard spheres of radius $a$ touch when their centers are $2a$ apart. So molecule $A$ hits $A'$ if the center of $A'$ comes within $2a$ of the path of the center of $A$. Equivalently, $A$ carries a disk of radius $2a$ and hits every molecule whose center the disk sweeps through. Its area is (1.31).</p>
+<p>1. Two hard spheres of radius $a$ touch when their centers are $2a$ apart. So molecule $A$ hits $A'$ if the center of $A'$ comes within $2a$ of the path of the center of $A$. Equivalently, $A$ carries a disk of radius $2a$ and hits every molecule whose center the disk sweeps through. Its area is @@e:1.31@@.</p>
 <p>2. Moving a distance $l$, the disk sweeps a cylinder of volume $\sigma l$, which contains $n\sigma l$ molecule centers on average.</p>
-<p>3. On average one collision occurs when this number reaches 1: $n\sigma l\approx1$, which is (1.32).</p>
-<p>4. Numbers: $\sigma = 4\pi(10^{-8})^2\approx12\times10^{-16}$ cm², so $l\approx1/[(2.5\times10^{19})(12\times10^{-16})]$, which is (1.33).</p></div>
+<p>3. On average one collision occurs when this number reaches 1: $n\sigma l\approx1$, which is @@e:1.32@@.</p>
+<p>4. Numbers: $\sigma = 4\pi(10^{-8})^2\approx12\times10^{-16}$ cm², so $l\approx1/[(2.5\times10^{19})(12\times10^{-16})]$, which is @@e:1.33@@.</p></div>
 @@E:1.31@@
 @@E:1.32@@
 @@E:1.33@@

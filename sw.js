@@ -1,5 +1,5 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-8465ead7cb';
+const CACHE = 'pn-99203cb98e';
 const FILES = [
   './',
   './app.css',
@@ -36,6 +36,8 @@ const FILES = [
   './content/p221-5.js',
   './content/p221-6-q.js',
   './content/p221-6.js',
+  './content/p221-7-q.js',
+  './content/p221-7.js',
   './figs/p201/S23-12.jpg',
   './figs/p201/S23-16.jpg',
   './figs/p201/S23-25.jpg',

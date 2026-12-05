@@ -55,9 +55,9 @@ window.__p221_2 = {
 <div class="box"><p>Two pictures of an ensemble: many copies of the system at one time, or one system watched at many times (the movie of Chapter 1). For a system in equilibrium they give the same probabilities.</p></div>
 ` },
 { id: 's2', title: '2.2 Elementary relations among probabilities', pages: '64–67', html: R`
-<p class="ref">Reif Sec. 2.2, pp. 64–67. All three rules follow directly from the definition (2.1).</p>
+<p class="ref">Reif Sec. 2.2, pp. 64–67. All three rules follow directly from the definition @@e:2.1@@.</p>
 <div class="deriv"><div class="dh">Derivation of (2.3) (Reif p. 63)</div>
-<p>Every system in the ensemble shows exactly one outcome, so $\mathcal N_1 + \mathcal N_2 + \cdots + \mathcal N_\alpha = \mathcal N$. Divide by $\mathcal N$ and use (2.1). Also each $\mathcal N_r\ge0$, so $0\le P_r\le1$.</p></div>
+<p>Every system in the ensemble shows exactly one outcome, so $\mathcal N_1 + \mathcal N_2 + \cdots + \mathcal N_\alpha = \mathcal N$. Divide by $\mathcal N$ and use @@e:2.1@@. Also each $\mathcal N_r\ge0$, so $0\le P_r\le1$.</p></div>
 @@E:2.3@@
 <div class="deriv"><div class="dh">Derivation of (2.4) (Reif p. 64)</div>
 <p>If outcomes $r$ and $s$ cannot happen together (<b>mutually exclusive</b>), the number of systems showing "$r$ or $s$" is $\mathcal N_r + \mathcal N_s$. Divide by $\mathcal N$.</p></div>
@@ -68,10 +68,10 @@ window.__p221_2 = {
 <p>2. Independence means that among these the fraction showing $s$ for the second event is still $P_s$. So the number showing both is $(P_r\mathcal N)P_s$.</p>
 <p>3. Divide by $\mathcal N$:</p></div>
 @@E:2.5@@
-<div class="box ex"><p><b>Example:</b> two sixes with two dice: $\tfrac16\cdot\tfrac16 = \tfrac1{36}$. A six on die 1 <b>or</b> on die 2: these are not mutually exclusive, so (2.4) does not apply directly; counting the 36 equally likely outcomes gives $11/36$, not $2/6$.</p></div>
+<div class="box ex"><p><b>Example:</b> two sixes with two dice: $\tfrac16\cdot\tfrac16 = \tfrac1{36}$. A six on die 1 <b>or</b> on die 2: these are not mutually exclusive, so @@e:2.4@@ does not apply directly; counting the 36 equally likely outcomes gives $11/36$, not $2/6$.</p></div>
 ` },
 { id: 's3', title: '2.3 The binomial distribution', pages: '67–75', html: R`
-<p class="ref">Reif Sec. 2.3, pp. 67–75. Uses (2.4) and (2.5). Justifies $C(n)$ of Sec. 1.1 (@@e:p221:1.4@@). Used in Chapter 3 to count states of spin systems.</p>
+<p class="ref">Reif Sec. 2.3, pp. 67–75. Uses @@e:2.4@@ and @@e:2.5@@. Justifies $C(n)$ of Sec. 1.1 (@@e:p221:1.4@@). Used in Chapter 3 to count states of spin systems.</p>
 <p><b>Symbols:</b></p>
 <ul class="sym"><li>$N$: number of spins (magnetic moments), each independent.</li>
 <li>$p$: probability that a given spin points up; $q = 1 - p$: probability it points down.</li>
@@ -79,14 +79,14 @@ window.__p221_2 = {
 <li>$C_N(n)$: number of distinct configurations with exactly $n$ spins up.</li>
 <li>$P(n)$: probability that exactly $n$ spins point up.</li></ul>
 <div class="deriv"><div class="dh">Derivation of (2.10) (Reif pp. 67–68)</div>
-<p>1. Take one particular configuration with $n$ up and $n'$ down (e.g. the first $n$ up). The spins are independent, so by (2.5) its probability is the product $p\cdot p\cdots p\cdot q\cdots q = p^nq^{n'}$.</p>
-<p>2. Every configuration with $n$ up has this same probability, and different configurations are mutually exclusive. By (2.4) add them: multiply by their number $C_N(n)$.</p></div>
+<p>1. Take one particular configuration with $n$ up and $n'$ down (e.g. the first $n$ up). The spins are independent, so by @@e:2.5@@ its probability is the product $p\cdot p\cdots p\cdot q\cdots q = p^nq^{n'}$.</p>
+<p>2. Every configuration with $n$ up has this same probability, and different configurations are mutually exclusive. By @@e:2.4@@ add them: multiply by their number $C_N(n)$.</p></div>
 @@E:2.10@@
 <div class="deriv"><div class="dh">Derivation of $C_N(n)$ (Reif pp. 68–69)</div>
 <p>1. Give the $n$ "up" labels distinct names $U_1,\dots,U_n$. $U_1$ can go on any of $N$ spins, $U_2$ on any of the remaining $N - 1$, …, $U_n$ on any of $N - n + 1$. Number of ways: $N(N-1)\cdots(N-n+1) = \dfrac{N!}{(N-n)!}$ (this is (2.11)).</p>
 <p>2. But the labels are really identical: the $n!$ ways of permuting $U_1,\dots,U_n$ among the same chosen spins give the same configuration. Divide by $n!$: $C_N(n) = \dfrac{N!}{n!\,(N-n)!}$.</p></div>
 @@E:2.15@@
-<p>It is called <b>binomial</b> because by the binomial theorem $\sum_nP(n) = (p + q)^N = 1^N = 1$, consistent with (2.3). For $p = q = \tfrac12$, $p^nq^{n'} = (\tfrac12)^N$ for every $n$:</p>
+<p>It is called <b>binomial</b> because by the binomial theorem $\sum_nP(n) = (p + q)^N = 1^N = 1$, consistent with @@e:2.3@@. For $p = q = \tfrac12$, $p^nq^{n'} = (\tfrac12)^N$ for every $n$:</p>
 @@E:2.16@@
 <p><b>Total magnetic moment.</b> Let each spin have moment component $+\mu_0$ (up) or $-\mu_0$ (down). Adding $n$ terms $+\mu_0$ and $n'$ terms $-\mu_0$:</p>
 @@E:2.22@@
@@ -98,10 +98,10 @@ window.__p221_2 = {
 @@E:2.28@@
 ` },
 { id: 's4', title: '2.4 Mean values', pages: '75–80', html: R`
-<p class="ref">Reif Sec. 2.4, pp. 75–80. Tools used in every later chapter (e.g. mean energy (4.52), mean pressure (4.89)).</p>
+<p class="ref">Reif Sec. 2.4, pp. 75–80. Tools used in every later chapter (e.g. mean energy @@e:4.52@@, mean pressure @@e:4.89@@).</p>
 <p><b>Symbols:</b> $u$ is a variable that can take the values $u_1,\dots,u_\alpha$ with probabilities $P_1,\dots,P_\alpha$; $f(u)$ is any function of it.</p>
 <div class="deriv"><div class="dh">Where (2.30) comes from (Reif p. 75: definition, motivated by the ensemble)</div>
-<p>In an ensemble of $\mathcal N$ systems, $\mathcal N_r$ have the value $u_r$. The ordinary average over the ensemble is $\dfrac{\sum_r\mathcal N_ru_r}{\mathcal N} = \sum_r\dfrac{\mathcal N_r}{\mathcal N}u_r = \sum_rP_ru_r$ by (2.1). This is taken as the definition of the <b>mean value</b>.</p></div>
+<p>In an ensemble of $\mathcal N$ systems, $\mathcal N_r$ have the value $u_r$. The ordinary average over the ensemble is $\dfrac{\sum_r\mathcal N_ru_r}{\mathcal N} = \sum_r\dfrac{\mathcal N_r}{\mathcal N}u_r = \sum_rP_ru_r$ by @@e:2.1@@. This is taken as the definition of the <b>mean value</b>.</p></div>
 @@E:2.30@@
 @@E:2.31@@
 <div class="deriv"><div class="dh">Derivation of (2.32) and (2.33) (Reif p. 75)</div>
@@ -109,41 +109,41 @@ window.__p221_2 = {
 @@E:2.32@@
 @@E:2.33@@
 <div class="deriv"><div class="dh">Derivation of (2.36) (Reif p. 76)</div>
-<p>Let $u$ (values $u_r$) and $v$ (values $v_s$) be independent, so $P_{rs} = P_rP_s$ by (2.5). Then $\overline{fg} = \sum_r\sum_sP_rP_sf(u_r)g(v_s) = \left[\sum_rP_rf(u_r)\right]\left[\sum_sP_sg(v_s)\right] = \bar f\,\bar g$.</p></div>
+<p>Let $u$ (values $u_r$) and $v$ (values $v_s$) be independent, so $P_{rs} = P_rP_s$ by @@e:2.5@@. Then $\overline{fg} = \sum_r\sum_sP_rP_sf(u_r)g(v_s) = \left[\sum_rP_rf(u_r)\right]\left[\sum_sP_sg(v_s)\right] = \bar f\,\bar g$.</p></div>
 @@E:2.36@@
 <p><b>Width of a distribution.</b> Define the deviation of $u$ from its mean:</p>
 @@E:2.37@@
-<p>Its mean vanishes, $\overline{\Delta u} = \bar u - \bar u = 0$ (by (2.32), (2.33)), so it does not measure the spread. Its square is never negative, so its mean, the <b>dispersion</b>, does:</p>
+<p>Its mean vanishes, $\overline{\Delta u} = \bar u - \bar u = 0$ (by @@e:2.32@@, @@e:2.33@@), so it does not measure the spread. Its square is never negative, so its mean, the <b>dispersion</b>, does:</p>
 @@E:2.39@@
-<div class="deriv"><div class="dh">Derivation of the short form $\overline{u^2} - \bar u^{\,2}$ (Prob. 2.8)</div>
-<p>$\overline{(u - \bar u)^2} = \overline{u^2 - 2\bar uu + \bar u^{\,2}} = \overline{u^2} - 2\bar u\,\bar u + \bar u^{\,2} = \overline{u^2} - \bar u^{\,2}$, using (2.32) and (2.33) with the constant $\bar u$.</p></div>
+<div class="deriv"><div class="dh">Derivation of the short form $\overline{u^2} - \bar u^{\,2}$ (Reif pp. 77–78 and Prob. 2.8)</div>
+<p>$\overline{(u - \bar u)^2} = \overline{u^2 - 2\bar uu + \bar u^{\,2}} = \overline{u^2} - 2\bar u\,\bar u + \bar u^{\,2} = \overline{u^2} - \bar u^{\,2}$, using @@e:2.32@@ and @@e:2.33@@ with the constant $\bar u$.</p></div>
 <p>Since every term $(u_r - \bar u)^2\ge0$, the dispersion is $\ge0$, with equality only if a single value has nonzero probability. Hence $\overline{u^2}\ge\bar u^{\,2}$. The square root has the same units as $u$ and is the <b>standard deviation</b>, a measure of the width:</p>
 @@E:2.41@@
 ` },
 { id: 's5', title: '2.5 Calculation of mean values for a spin system', pages: '80–86', html: R`
-<p class="ref">Reif Sec. 2.5, pp. 80–86. Uses (2.32), (2.36), (2.39). Proves the $1/\sqrt N$ sharpness claimed in Sec. 1.1.</p>
+<p class="ref">Reif Sec. 2.5, pp. 80–86. Uses @@e:2.32@@, @@e:2.36@@, @@e:2.39@@. Proves the $1/\sqrt N$ sharpness claimed in Sec. 1.1.</p>
 <p><b>Symbols:</b> $\mu_i$ = moment component of spin $i$ ($\pm\mu_0$); $M = \sum_{i=1}^N\mu_i$ = total moment; $\bar\mu$ = mean moment of one spin (the same for all spins).</p>
 <div class="deriv"><div class="dh">Derivation of (2.44) (Reif p. 80)</div>
-<p>$\bar M = \overline{\mu_1 + \cdots + \mu_N} = \bar\mu_1 + \cdots + \bar\mu_N$ by (2.32). All $N$ terms equal $\bar\mu$.</p></div>
+<p>$\bar M = \overline{\mu_1 + \cdots + \mu_N} = \bar\mu_1 + \cdots + \bar\mu_N$ by @@e:2.32@@. All $N$ terms equal $\bar\mu$.</p></div>
 @@E:2.44@@
 <div class="deriv"><div class="dh">Derivation of (2.52) (Reif pp. 80–81)</div>
 <p>1. $\Delta M = M - \bar M = \sum_i(\mu_i - \bar\mu) = \sum_i\Delta\mu_i$.</p>
 <p>2. Square: $(\Delta M)^2 = \sum_i(\Delta\mu_i)^2 + \sum_{i\ne j}\Delta\mu_i\,\Delta\mu_j$ (squares plus cross terms).</p>
-<p>3. For $i\ne j$ the spins are independent, so by (2.36) $\overline{\Delta\mu_i\,\Delta\mu_j} = \overline{\Delta\mu_i}\;\overline{\Delta\mu_j} = 0\cdot0 = 0$.</p>
+<p>3. For $i\ne j$ the spins are independent, so by @@e:2.36@@ $\overline{\Delta\mu_i\,\Delta\mu_j} = \overline{\Delta\mu_i}\;\overline{\Delta\mu_j} = 0\cdot0 = 0$.</p>
 <p>4. The $N$ squared terms all have the same mean $\overline{(\Delta\mu)^2}$:</p></div>
 @@E:2.52@@
 <p>Taking square roots:</p>
 @@E:2.53@@
 <p>So $\Delta^*M/\bar M = (\Delta^*\mu/\bar\mu)/\sqrt N$: the relative width shrinks like $1/\sqrt N$.</p>
 <div class="deriv"><div class="dh">Derivation of (2.55) and (2.57) for one spin (Reif p. 82)</div>
-<p>By (2.30): $\bar\mu = p(+\mu_0) + q(-\mu_0) = (p - q)\mu_0$. Also $\overline{\mu^2} = p\mu_0^2 + q\mu_0^2 = \mu_0^2$. By the short form of (2.39): $\overline{(\Delta\mu)^2} = \mu_0^2 - (p-q)^2\mu_0^2 = [(p+q)^2 - (p-q)^2]\mu_0^2 = 4pq\mu_0^2$ (using $p + q = 1$).</p></div>
+<p>By @@e:2.30@@: $\bar\mu = p(+\mu_0) + q(-\mu_0) = (p - q)\mu_0$. Also $\overline{\mu^2} = p\mu_0^2 + q\mu_0^2 = \mu_0^2$. By the short form of @@e:2.39@@: $\overline{(\Delta\mu)^2} = \mu_0^2 - (p-q)^2\mu_0^2 = [(p+q)^2 - (p-q)^2]\mu_0^2 = 4pq\mu_0^2$ (using $p + q = 1$).</p></div>
 @@E:2.55@@
 @@E:2.57@@
-<p>Insert into (2.44) and (2.52):</p>
+<p>Insert into @@e:2.44@@ and @@e:2.52@@:</p>
 @@E:2.58@@
 @@E:2.59@@
 <div class="deriv"><div class="dh">Derivation of (2.66), (2.67) (Reif p. 84)</div>
-<p>From (2.22) and (2.24), $M = m\mu_0$ with $m = 2n - N$, so $n = \tfrac12(N + m)$. Then $\bar m = \bar M/\mu_0 = N(p - q)$, and $\bar n = \tfrac12(N + N(p-q)) = \tfrac12N(1 + p - q) = Np$ (since $1 - q = p$). For the width, $\Delta n = \tfrac12\Delta m$, so $\overline{(\Delta n)^2} = \tfrac14\overline{(\Delta m)^2} = \tfrac14\cdot4Npq$.</p></div>
+<p>From @@e:2.22@@ and @@e:2.24@@, $M = m\mu_0$ with $m = 2n - N$, so $n = \tfrac12(N + m)$. Then $\bar m = \bar M/\mu_0 = N(p - q)$, and $\bar n = \tfrac12(N + N(p-q)) = \tfrac12N(1 + p - q) = Np$ (since $1 - q = p$). For the width, $\Delta n = \tfrac12\Delta m$, so $\overline{(\Delta n)^2} = \tfrac14\overline{(\Delta m)^2} = \tfrac14\cdot4Npq$.</p></div>
 @@E:2.66@@
 @@E:2.67@@
 <p>Dividing $\Delta^*n = \sqrt{Npq}$ by $\bar n = Np$:</p>
@@ -155,10 +155,10 @@ window.__p221_2 = {
 <p>When $N$ is large, $P(n)$ changes little between neighboring $n$, and a variable may also take continuous values (a position, a velocity). Then it makes no sense to ask for the probability of one exact value.</p>
 <p><b>Symbol:</b> $\mathcal P(u)\,du$ = probability that $u$ lies between $u$ and $u + du$; $\mathcal P(u)$ is the <b>probability density</b> (probability per unit $u$). The allowed range is $a_1\le u\le a_2$.</p>
 <div class="deriv"><div class="dh">Derivation of (2.76) and (2.78) (Reif pp. 87–88)</div>
-<p>Divide the range into small intervals $du$. "u lies in interval $j$" are mutually exclusive outcomes with probabilities $\mathcal P(u_j)\,du$. Then the discrete rules carry over with sums becoming integrals: normalization (2.3) becomes (2.76), and the mean (2.31) becomes (2.78).</p></div>
+<p>Divide the range into small intervals $du$. "u lies in interval $j$" are mutually exclusive outcomes with probabilities $\mathcal P(u_j)\,du$. Then the discrete rules carry over with sums becoming integrals: normalization @@e:2.3@@ becomes @@e:2.76@@, and the mean @@e:2.31@@ becomes @@e:2.78@@.</p></div>
 @@E:2.76@@
 @@E:2.78@@
-<div class="box ex"><p><b>Example:</b> a variable spread uniformly on $0\le u\le a$: normalization (2.76) gives $\mathcal P = 1/a$. Then (2.78) gives $\bar u = a/2$, $\overline{u^2} = a^2/3$, so by (2.39) $\overline{(\Delta u)^2} = a^2/3 - a^2/4 = a^2/12$.</p></div>
+<div class="box ex"><p><b>Example:</b> a variable spread uniformly on $0\le u\le a$: normalization @@e:2.76@@ gives $\mathcal P = 1/a$. Then @@e:2.78@@ gives $\bar u = a/2$, $\overline{u^2} = a^2/3$, so by @@e:2.39@@ $\overline{(\Delta u)^2} = a^2/3 - a^2/4 = a^2/12$.</p></div>
 ` }
   ],
   problems: []

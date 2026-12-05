@@ -18,7 +18,7 @@ const COURSES = {
     about: 'Theory and problems: Reif, Statistical Physics (Berkeley Physics Course, Vol. 5).',
     plan: [
       ['1', 'Characteristic Features of Macroscopic Systems'], ['2', 'Basic Probability Concepts'], ['3', 'Statistical Description of Systems of Particles'],
-      ['4', 'Thermal Interaction'], ['5', 'Microscopic Theory and Macroscopic Measurements'], ['6', 'Canonical Distribution in the Classical Approximation']
+      ['4', 'Thermal Interaction'], ['5', 'Microscopic Theory and Macroscopic Measurements'], ['6', 'Canonical Distribution in the Classical Approximation'], ['7', 'General Thermodynamic Interaction']
     ]
   }
 };
