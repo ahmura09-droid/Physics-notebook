@@ -59,6 +59,34 @@ function fmt(html, course) {
   });
 }
 
+/* Plain-text copy of a problem (statement, solution, references) for the AI tutor. */
+function aiText(html, course) {
+  return String(html).replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
+    let c = course, n = arg;
+    if (/^p\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
+    const q = EQ[c] && EQ[c][n];
+    const tex = q ? ' $' + q.tex + '$' : '';
+    const name = q && q.desc ? ' (' + q.desc.replace(/<[^>]+>/g, '') + ')' : '';
+    if (t === 'E') return '\n$$' + (q ? q.tex : '?') + '$$ (Eq. ' + n + ')\n';
+    if (t === 'e') return 'Eq. (' + n + ')' + tex;
+    if (t === 'k') return '[Book Eq. ' + n + name + ':' + tex + ']';
+    if (t === 'K') return '[Book: ' + n + ']';
+    if (t === 'n') return '[Lecture notes p.' + n + ']';
+    if (t === 's') return '[Book p.' + n + ']';
+    return m;
+  }).replace(/<div class="step">/g, '\n- ').replace(/<div class="ans">/g, '\nFinal answer: ').replace(/<p class="meth">/g, '\n')
+    .replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>/g, '\n').replace(/<li>/g, '\n- ').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function tutorText(ch, p) {
+  const c = COURSES[ch.course];
+  return 'Course: ' + c.code + ' ' + c.name + '\nChapter ' + ch.id + ': ' + ch.title +
+    '\nProblem: ' + ptitle(ch, p) + ' (' + ch.problemBook + ', ' + p.sec + (p.level ? ', level: ' + p.level : '') + (p.topic ? ', topic: ' + p.topic : '') + ')' +
+    '\n\nPROBLEM STATEMENT:\n' + aiText(p.q, ch.course) + (p.fig ? '\n(The problem has a figure that you cannot see; ask the student to describe it if it matters.)' : '') +
+    '\n\nSTEP-BY-STEP SOLUTION SHOWN ON THE SITE:\n' + aiText(p.sol, ch.course);
+}
+
 function typeset(el) {
   const go = () => { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetClear && MathJax.typesetClear([el]); MathJax.typesetPromise([el]).then(() => window.dispatchEvent(new Event('typeset'))).catch(() => {}); } };
   if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(go);
@@ -157,7 +185,7 @@ function viewProblem(ch, n) {
     '</div></div>' +
     '<div class="padmore"><button class="btn" id="padMore">Add space below</button></div>' +
     '<p class="padhint">Write anywhere on the question or the grid with the S Pen. The line gets thicker the harder you press. Your hand can rest on the screen, and a finger swipe scrolls the page without drawing. Hold the pen button to erase.</p>' +
-    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button></div>' +
+    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button> <button class="btn askbtn" id="askBtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Anlamadığın yeri sor</button></div>' +
     '<div class="sol" id="sol" hidden>' + fmt(p.sol, ch.course) + '</div>' +
     '<div class="navrow">' + (prev ? '<a class="btn" href="' + link(prev) + '">‹ Previous problem</a>' : '<span></span>') +
       '<a class="btn" href="#' + ch.course + '-' + ch.id + '-problems">All problems</a>' +
@@ -166,6 +194,10 @@ function viewProblem(ch, n) {
   sb.addEventListener('click', () => {
     const open = sol.hidden; sol.hidden = !open; sb.textContent = open ? 'Hide solution' : 'Show solution'; sb.setAttribute('aria-expanded', open);
     if (open) typeset(sol);
+  });
+  document.getElementById('askBtn').addEventListener('click', () => {
+    if (!window.TUTOR) return;
+    TUTOR.open({ id: pid, title: ptitle(ch, p), text: tutorText(ch, p) });
   });
   if (reopenSol) { reopenSol = false; sol.hidden = false; sb.textContent = 'Hide solution'; sb.setAttribute('aria-expanded', true); typeset(sol); }
   typeset(app.querySelector('.qtext'));

@@ -1,0 +1,224 @@
+/* AI tutor panel: "Anlamadığın yeri sor".
+   Talks to an Anthropic-compatible Messages API (default: Evren). The API key is typed by the user
+   and kept ONLY in this browser's localStorage; it is never part of the site's code. */
+(function () {
+'use strict';
+
+const DEF = { base: 'https://evren-llmapi.ssyz.org.tr', model: 'glm-5.3', auth: 'bearer' };
+const K = { key: 'tutor:key', base: 'tutor:base', model: 'tutor:model', auth: 'tutor:auth' };
+function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+const cfg = () => ({ key: get(K.key), base: get(K.base) || DEF.base, model: get(K.model) || DEF.model, auth: get(K.auth) || DEF.auth });
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* Light markdown; math ($...$, $$...$$, \(...\), \[...\]) is kept as is for MathJax. */
+function md(text) {
+  const math = [];
+  let s = String(text).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)[^$\n]+?\$/g, m => { math.push(m); return '\u0000' + (math.length - 1) + '\u0000'; });
+  s = esc(s)
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  const out = []; let list = null;
+  s.split('\n').forEach(line => {
+    const li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    const h = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (li) { if (!list) { list = []; out.push(list); } list.push(li[1]); return; }
+    list = null;
+    if (h) out.push('<p><b>' + h[1] + '</b></p>');
+    else if (line.trim()) out.push('<p>' + line + '</p>');
+  });
+  return out.map(x => Array.isArray(x) ? '<ul>' + x.map(i => '<li>' + i + '</li>').join('') + '</ul>' : x).join('')
+    .replace(/\u0000(\d+)\u0000/g, (m, i) => esc(math[+i]));
+}
+function typeset(el) {
+  if (window.MathJax && MathJax.startup && MathJax.startup.promise)
+    MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise([el])).catch(() => {});
+}
+
+const chats = {};   // problem id -> [{role, content}]
+let cur = null, panel = null, busy = null;
+
+function build() {
+  panel = document.createElement('aside');
+  panel.className = 'tutor'; panel.hidden = true;
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Yapay zekâ öğretmen');
+  panel.innerHTML =
+    '<div class="thead"><div><strong>Anlamadığın yeri sor</strong><small id="tTitle"></small></div>' +
+      '<span><button class="tbtn" id="tNew" title="Yeni sohbet">Yeni</button>' +
+      '<button class="tbtn" id="tSet" title="Ayarlar" aria-expanded="false">⚙</button>' +
+      '<button class="x" id="tClose" aria-label="Kapat">×</button></span></div>' +
+    '<form class="tset" id="tSetBox" hidden autocomplete="off">' +
+      '<label>API anahtarı<input type="password" id="tKey" placeholder="API anahtarını gir" autocomplete="off" spellcheck="false"></label>' +
+      '<p class="tnote">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır. Sadece aşağıdaki API adresine gönderilir.</p>' +
+      '<details><summary>Gelişmiş</summary>' +
+        '<label>API adresi<input id="tBase" spellcheck="false" placeholder="' + DEF.base + '"></label>' +
+        '<label>Model<input id="tModel" spellcheck="false" placeholder="' + DEF.model + '"></label>' +
+        '<label>Anahtar başlığı<select id="tAuth"><option value="bearer">Authorization: Bearer</option><option value="x-api-key">x-api-key</option></select></label>' +
+      '</details>' +
+      '<div class="trow"><button class="btn primary" type="submit">Kaydet</button><button class="btn" type="button" id="tDel">Anahtarı sil</button></div>' +
+    '</form>' +
+    '<div class="tmsgs" id="tMsgs" aria-live="polite"></div>' +
+    '<div class="tchips" id="tChips">' +
+      '<button class="tchip">Bana bir ipucu ver, çözümü söyleme</button>' +
+      '<button class="tchip">Çözümü adım adım daha basit anlat</button>' +
+      '<button class="tchip">Bu formülü neden kullandık?</button></div>' +
+    '<form class="tform" id="tForm"><textarea id="tIn" rows="2" placeholder="Neyi anlamadın? (ör. 2. adımda işaret neden eksi?)"></textarea>' +
+      '<button class="btn primary" id="tSend" type="submit">Gönder</button></form>';
+  document.body.appendChild(panel);
+  const $ = id => panel.querySelector('#' + id);
+  $('tClose').onclick = close;
+  $('tSet').onclick = () => showSettings($('tSetBox').hidden);
+  $('tNew').onclick = () => { if (busy) busy.abort(); if (cur) chats[cur.id] = []; draw(); };
+  $('tSetBox').onsubmit = e => {
+    e.preventDefault();
+    const k = $('tKey').value.trim();
+    if (k) set(K.key, k);
+    set(K.base, $('tBase').value.trim().replace(/\/+$/, '')); set(K.model, $('tModel').value.trim());
+    set(K.auth, $('tAuth').value === DEF.auth ? '' : $('tAuth').value);
+    $('tKey').value = '';
+    if (!cfg().key) { note('Önce API anahtarını gir.'); return; }
+    showSettings(false); note('Kaydedildi. Artık sorunu yazabilirsin.');
+  };
+  $('tDel').onclick = () => { set(K.key, ''); $('tKey').value = ''; fillSettings(); note('Anahtar bu cihazdan silindi.'); };
+  $('tForm').onsubmit = e => { e.preventDefault(); send($('tIn').value); };
+  $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('tIn').value); } });
+  $('tChips').onclick = e => { const b = e.target.closest('.tchip'); if (b) send(b.textContent); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+  window.addEventListener('hashchange', close);
+}
+
+function fillSettings() {
+  const c = cfg(), $ = id => panel.querySelector('#' + id);
+  $('tKey').placeholder = c.key ? 'Kayıtlı anahtar: ••••' + c.key.slice(-4) + ' (değiştirmek için yenisini yaz)' : 'API anahtarını gir';
+  $('tBase').value = get(K.base); $('tModel').value = get(K.model); $('tAuth').value = c.auth;
+  $('tDel').hidden = !c.key;
+}
+function showSettings(on) {
+  const box = panel.querySelector('#tSetBox');
+  box.hidden = !on; panel.querySelector('#tSet').setAttribute('aria-expanded', on);
+  if (on) { fillSettings(); panel.querySelector('#tKey').focus(); }
+}
+function note(t) {
+  const m = panel.querySelector('#tMsgs');
+  const d = document.createElement('p'); d.className = 'tsys'; d.textContent = t; m.appendChild(d); m.scrollTop = m.scrollHeight;
+}
+
+function bubble(role, content) {
+  const d = document.createElement('div');
+  d.className = 'tmsg ' + (role === 'user' ? 'me' : 'ai');
+  d.innerHTML = role === 'user' ? '<p>' + esc(content).replace(/\n/g, '<br>') + '</p>' : md(content);
+  panel.querySelector('#tMsgs').appendChild(d);
+  return d;
+}
+function draw() {
+  const m = panel.querySelector('#tMsgs'); m.innerHTML = '';
+  const list = chats[cur.id] || [];
+  if (!list.length) note('Bu sorunun metnini ve sitedeki adım adım çözümünü biliyorum. Hangi adımı ya da kavramı anlamadığını yaz.');
+  list.forEach(x => bubble(x.role, x.content));
+  panel.querySelector('#tChips').hidden = list.length > 0;
+  typeset(m); m.scrollTop = m.scrollHeight;
+}
+
+function open(ctx) {
+  if (!panel) build();
+  if (!cur || cur.id !== ctx.id) { if (busy) busy.abort(); }
+  cur = ctx; chats[ctx.id] = chats[ctx.id] || [];
+  panel.querySelector('#tTitle').textContent = ctx.title;
+  panel.hidden = false; document.body.classList.add('tutor-open');
+  draw();
+  if (!cfg().key) showSettings(true); else { showSettings(false); panel.querySelector('#tIn').focus(); }
+}
+function close() { if (!panel || panel.hidden) return; panel.hidden = true; document.body.classList.remove('tutor-open'); }
+
+function system(ctx) {
+  return 'You are a patient, friendly physics tutor inside a university physics study website. ' +
+    'The student is looking at ONE problem; its statement and the step-by-step solution shown on the site are below, with the references the site cites ' +
+    '(lecture-note pages and textbook equations). Help the student understand the part they are stuck on.\n' +
+    'Rules:\n- Reply in the language the student writes in (usually Turkish). Keep physics terms clear; you may give the English term in parentheses.\n' +
+    '- Be concise and focused on their exact question. Follow the method and notation of the site solution, and point to its steps, equations and note pages when useful.\n' +
+    '- If they ask for a hint, give only the next idea, not the final answer.\n' +
+    '- Write all math in LaTeX: $...$ inline, $$...$$ for display. Do not use HTML.\n' +
+    '- If you think the site solution has a mistake, say so carefully and explain why.\n\n' + ctx.text;
+}
+
+function endpoint(base) {
+  base = (base || DEF.base).replace(/\/+$/, '');
+  if (/\/v1\/messages$/.test(base)) return base;
+  return base + (/\/v1$/.test(base) ? '/messages' : '/v1/messages');
+}
+
+async function send(text) {
+  text = String(text || '').trim();
+  const inp = panel.querySelector('#tIn');
+  if (!text || busy) return;
+  const c = cfg();
+  if (!c.key) { showSettings(true); note('Önce API anahtarını gir.'); return; }
+  const list = chats[cur.id];
+  list.push({ role: 'user', content: text }); inp.value = '';
+  panel.querySelector('#tChips').hidden = true;
+  bubble('user', text);
+  const out = bubble('assistant', ''); out.classList.add('typing');
+  const msgs = panel.querySelector('#tMsgs'); msgs.scrollTop = msgs.scrollHeight;
+  const sendBtn = panel.querySelector('#tSend');
+  const ctrl = new AbortController(); busy = ctrl;
+  sendBtn.textContent = 'Durdur'; sendBtn.type = 'button'; sendBtn.onclick = () => ctrl.abort();
+  const headers = { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' };
+  if (c.auth === 'x-api-key') headers['x-api-key'] = c.key; else headers['authorization'] = 'Bearer ' + c.key;
+  if (/api\.anthropic\.com/.test(c.base)) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+  let acc = '', raf = 0;
+  const paint = () => { raf = 0; out.innerHTML = md(acc); const near = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 120; if (near) msgs.scrollTop = msgs.scrollHeight; };
+  const add = t => { acc += t; if (!raf) raf = requestAnimationFrame(paint); };
+  try {
+    const res = await fetch(endpoint(c.base), {
+      method: 'POST', headers, signal: ctrl.signal,
+      body: JSON.stringify({ model: c.model, max_tokens: 2048, stream: true, system: system(cur), messages: list.map(x => ({ role: x.role, content: x.content })) })
+    });
+    if (!res.ok) {
+      let msg = ''; try { const j = await res.json(); msg = (j.error && (j.error.message || j.error.type)) || j.message || JSON.stringify(j); } catch (e) {}
+      const hint = res.status === 401 || res.status === 403 ? ' Anahtar yanlış ya da süresi dolmuş olabilir (⚙ ayarlarından kontrol et; gerekirse "Anahtar başlığı"nı x-api-key yap).'
+        : res.status === 404 ? ' API adresi ya da model adı yanlış olabilir (⚙ → Gelişmiş).' : res.status === 429 ? ' Çok fazla istek; biraz bekleyip tekrar dene.' : '';
+      throw new Error('Sunucu hata verdi (' + res.status + ')' + (msg ? ': ' + msg : '') + '.' + hint);
+    }
+    if (/json/.test(res.headers.get('content-type') || '')) {
+      const j = await res.json();
+      add((j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+    } else {
+      const rd = res.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split(/\r?\n/); buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+          let ev; try { ev = JSON.parse(d); } catch (e) { continue; }
+          if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') add(ev.delta.text);
+          else if (ev.type === 'error') throw new Error('Sunucu hatası: ' + ((ev.error && ev.error.message) || 'bilinmiyor'));
+        }
+      }
+    }
+    if (!acc.trim()) throw new Error('Boş cevap geldi. Model adını kontrol et (⚙ → Gelişmiş).');
+  } catch (e) {
+    if (e.name === 'AbortError') { if (!acc) acc = '_(durduruldu)_'; }
+    else {
+      const net = e instanceof TypeError;
+      out.classList.add('err');
+      acc = (acc ? acc + '\n\n' : '') + (net
+        ? 'Bağlantı kurulamadı. İnternetini kontrol et. İnternet varsa, API sunucusu tarayıcıdan gelen isteklere (CORS) izin vermiyor olabilir; bu durumda ⚙ → Gelişmiş → API adresine kendi proxy adresini yazman gerekir.'
+        : e.message);
+      if (list[list.length - 1].role === 'user') list.pop();   // let the student resend
+    }
+  } finally {
+    if (raf) cancelAnimationFrame(raf);
+    out.classList.remove('typing'); out.innerHTML = md(acc); typeset(out);
+    if (!out.classList.contains('err')) list.push({ role: 'assistant', content: acc });
+    busy = null; sendBtn.textContent = 'Gönder'; sendBtn.type = 'submit'; sendBtn.onclick = null;
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+window.TUTOR = { open, close };
+})();

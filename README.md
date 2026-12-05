@@ -21,3 +21,5 @@ Kullanıcı kuralları: site dili İngilizce (sohbet Türkçe); bölüm başına
 (Kullanıcı sonradan 'sorma, hepsini bitir' dedi.) Problem dosyası artık tek: content/<ders>-<bölüm>-q.js.
 
 Çevrimdışı/uygulama (PWA): manifest.webmanifest, icon-192/512.png, sw.js. İçerik değişince 'python3 make-sw.py' çalıştır (önbellek listesi ve sürümü yenilenir). Service worker sadece github.io/localhost'ta kaydolur.
+
+Yapay zekâ öğretmen (tutor.js): her soruda "Anlamadığın yeri sor" butonu. Anthropic uyumlu /v1/messages API'sine (varsayılan Evren, model glm-5.3) tarayıcıdan akışlı istek atar; soru metni + çözüm + referanslar system prompt'a konur (app.js: aiText/tutorText). API anahtarı koda girmez, kullanıcının tarayıcısında localStorage 'tutor:key' içinde durur; adres/model/başlık ⚙ → Gelişmiş'ten değişir. API CORS'a izin vermezse API adresine bir proxy (ör. Cloudflare Worker) yazılır.
