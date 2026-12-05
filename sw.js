@@ -1,37 +1,7 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-3ac82a7aec';
+const CACHE = 'pn-5ea2cf5bae';
 const FILES = [
   './',
-  './.git/HEAD',
-  './.git/config',
-  './.git/description',
-  './.git/hooks/applypatch-msg.sample',
-  './.git/hooks/commit-msg.sample',
-  './.git/hooks/fsmonitor-watchman.sample',
-  './.git/hooks/post-update.sample',
-  './.git/hooks/pre-applypatch.sample',
-  './.git/hooks/pre-commit.sample',
-  './.git/hooks/pre-merge-commit.sample',
-  './.git/hooks/pre-push.sample',
-  './.git/hooks/pre-rebase.sample',
-  './.git/hooks/pre-receive.sample',
-  './.git/hooks/prepare-commit-msg.sample',
-  './.git/hooks/push-to-checkout.sample',
-  './.git/hooks/sendemail-validate.sample',
-  './.git/hooks/update.sample',
-  './.git/index',
-  './.git/info/exclude',
-  './.git/logs/HEAD',
-  './.git/logs/refs/heads/main',
-  './.git/logs/refs/remotes/origin/HEAD',
-  './.git/objects/pack/pack-5f7596ea1428cc803f6646a32dc2449b3cc966c9.idx',
-  './.git/objects/pack/pack-5f7596ea1428cc803f6646a32dc2449b3cc966c9.pack',
-  './.git/objects/pack/pack-5f7596ea1428cc803f6646a32dc2449b3cc966c9.rev',
-  './.git/packed-refs',
-  './.git/refs/heads/main',
-  './.git/refs/remotes/origin/HEAD',
-  './.git/shallow',
-  './.nojekyll',
   './app.css',
   './app.js',
   './content/p201-21-q.js',
@@ -154,7 +124,7 @@ const FILES = [
   './vendor/mathjax/tex-svg.js'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

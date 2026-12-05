@@ -99,6 +99,11 @@ window.MathJax = {
 <script src="content/p221-7.js"></script>
 <script src="content/p221-7-q.js"></script>
 <script>SITE.start();
-if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(()=>{});
+  // when a new version takes over, reload once so the new files are used right away
+  let had = !!navigator.serviceWorker.controller, done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } had = true; });
+}</script>
 </body>
 </html>
