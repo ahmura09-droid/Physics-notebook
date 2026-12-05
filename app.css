@@ -173,7 +173,7 @@ body.tutor-open .tfab{display:none}
 .tbtn{font:inherit;font-weight:700;font-size:14px;min-width:44px;height:40px;padding:0 10px;border:1.5px solid transparent;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
 .tbtn:hover,.tbtn[aria-expanded=true]{border-color:var(--line);background:var(--paper)}
 .tset{background:var(--paper);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px}
-.tset[hidden]{display:none}
+.tset[hidden],.tset [hidden]{display:none}
 .tset label{display:flex;flex-direction:column;gap:3px;font-weight:700}
 .tset input,.tset select,.tform textarea{font:inherit;font-weight:500;font-size:15px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;box-sizing:border-box;width:100%}
 .tset details{display:flex;flex-direction:column;gap:8px}.tset summary{cursor:pointer;color:var(--muted);font-weight:700}

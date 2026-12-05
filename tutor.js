@@ -5,6 +5,14 @@
 'use strict';
 
 const DEF = { base: 'https://evren-llmapi.ssyz.org.tr', model: 'glm-5.3', auth: 'bearer' };
+const MODELS = [
+  ['glm-5.3', 'en güçlü düşünen model, ama yavaş'],
+  ['deepseek-v4.1-flash', 'hızlı, matematikte iyi'],
+  ['qwen3-vl-30b', 'hızlı, resim de okuyabilir'],
+  ['qwen3.8-flash-next', 'en hızlı, kısa sorular için'],
+  ['gemma-4-31b', 'genel amaçlı'],
+  ['auto', 'Evren modeli kendisi seçer']
+];
 const K = { key: 'tutor:key', base: 'tutor:base', model: 'tutor:model', auth: 'tutor:auth' };
 function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
@@ -69,9 +77,10 @@ function build() {
     '<form class="tset" id="tSetBox" hidden autocomplete="off">' +
       '<label>API anahtarı<input type="password" id="tKey" placeholder="API anahtarını gir" autocomplete="off" spellcheck="false"></label>' +
       '<p class="tnote">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır. Sadece aşağıdaki API adresine gönderilir.</p>' +
+      '<label>Model<select id="tModelSel">' + MODELS.map(m => '<option value="' + m[0] + '">' + m[0] + ' · ' + m[1] + '</option>').join('') + '<option value="">Diğer (adını kendim yazacağım)</option></select></label>' +
+      '<label id="tModelBox" hidden>Model adı<input id="tModel" spellcheck="false" placeholder="ör. glm-5.3"></label>' +
       '<details><summary>Gelişmiş</summary>' +
         '<label>API adresi<input id="tBase" spellcheck="false" placeholder="' + DEF.base + '"></label>' +
-        '<label>Model<input id="tModel" spellcheck="false" placeholder="' + DEF.model + '"></label>' +
         '<label>Anahtar başlığı<select id="tAuth"><option value="bearer">Authorization: Bearer</option><option value="x-api-key">x-api-key</option></select></label>' +
       '</details>' +
       '<div class="trow"><button class="btn primary" type="submit">Kaydet</button><button class="btn" type="button" id="tDel">Anahtarı sil</button></div>' +
@@ -92,12 +101,14 @@ function build() {
     e.preventDefault();
     const k = $('tKey').value.trim();
     if (k) set(K.key, k);
-    set(K.base, $('tBase').value.trim().replace(/\/+$/, '')); set(K.model, $('tModel').value.trim());
+    set(K.base, $('tBase').value.trim().replace(/\/+$/, '')); { const m = $('tModelSel').value || $('tModel').value.trim(); set(K.model, m === DEF.model ? '' : m); }
     set(K.auth, $('tAuth').value === DEF.auth ? '' : $('tAuth').value);
     $('tKey').value = '';
     if (!cfg().key) { note('Önce API anahtarını gir.'); return; }
-    showSettings(false); note('Kaydedildi. Artık sorunu yazabilirsin.');
+    if (cur) $('tTitle').textContent = cur.title + ' · ' + cfg().model;
+    showSettings(false); note('Kaydedildi (model: ' + cfg().model + '). Artık sorunu yazabilirsin.');
   };
+  $('tModelSel').onchange = () => { $('tModelBox').hidden = !!$('tModelSel').value; if (!$('tModelSel').value) $('tModel').focus(); };
   $('tDel').onclick = () => { set(K.key, ''); $('tKey').value = ''; fillSettings(); note('Anahtar bu cihazdan silindi.'); };
   $('tForm').onsubmit = e => { e.preventDefault(); send($('tIn').value); };
   $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('tIn').value); } });
@@ -121,7 +132,9 @@ function build() {
 function fillSettings() {
   const c = cfg(), $ = id => panel.querySelector('#' + id);
   $('tKey').placeholder = c.key ? 'Kayıtlı anahtar: ••••' + c.key.slice(-4) + ' (değiştirmek için yenisini yaz)' : 'API anahtarını gir';
-  $('tBase').value = get(K.base); $('tModel').value = get(K.model); $('tAuth').value = c.auth;
+  $('tBase').value = get(K.base); $('tAuth').value = c.auth;
+  const known = MODELS.some(m => m[0] === c.model);
+  $('tModelSel').value = known ? c.model : ''; $('tModel').value = known ? '' : c.model; $('tModelBox').hidden = known;
   $('tDel').hidden = !c.key;
 }
 function showSettings(on) {
@@ -175,7 +188,7 @@ function open(ctx) {
   if (!panel) build();
   if (!cur || cur.id !== ctx.id) { if (busy) busy.abort(); }
   cur = ctx; chats[ctx.id] = chats[ctx.id] || [];
-  panel.querySelector('#tTitle').textContent = ctx.title;
+  panel.querySelector('#tTitle').textContent = ctx.title + ' · ' + cfg().model;
   panel.hidden = false; document.body.classList.add('tutor-open');
   place(); draw(); badge(ctx.id);
   if (!cfg().key) showSettings(true); else { showSettings(false); panel.querySelector('#tIn').focus(); }
