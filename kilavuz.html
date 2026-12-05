@@ -20,24 +20,39 @@ main{max-width:760px}
 </header>
 <main>
 <p class="tag">Kılavuz</p>
-<h1>Sitedeki yapay zekâ öğretmeni kendi Evren anahtarınla kullanma</h1>
-<p class="lead">Her sorunun sağ üstündeki turuncu yuvarlak düğme, o soruyu ve çözümünü bilen bir yapay zekâ açar. Çalışması için kendi Evren API anahtarını bir kez girmen yeterli. Kurulum 2-3 dakika sürer.</p>
+<h1>Fizik çalışma sitesi ve yapay zekâ öğretmen kılavuzu</h1>
+<p class="lead">Bu sitede konu anlatımları ve adım adım çözümlü sorular var. Her sorunun sağ üstündeki turuncu yuvarlak düğme, o soruyu, çözümünü ve bölümün konu anlatımını bilen bir yapay zekâ öğretmen açar. Bu öğretmen <b>Evren</b> ile çalışıyor. Evren, yerli ve açık kaynak modelleri kullandıran bir yapay zekâ servisi. Kullanmak için kendi Evren API anahtarını bir kez girmen yeterli. Kurulum birkaç dakika sürer.</p>
 
 <div class="box"><b>Anahtarın sana özel.</b> Kimseyle paylaşma, sohbete ya da mesaja yazma. Anahtar sadece senin tarayıcında saklanır, sitenin kodunda ya da başka bir yerde kaydedilmez. Her soruda küçük bir aracı sunucu üzerinden Evren'e gönderilir (aşağıdaki iki seçeneğe bak).</div>
 
 <section class="sec">
-<h2>1. Siteyi aç</h2>
+<h2>1. Önce Evren'den API anahtarı al</h2>
+<ol>
+  <li>İnternette <b>"Evren AI"</b> diye arat ve Evren'in sitesini aç.</li>
+  <li><b>e-Devlet</b> ile giriş yap.</li>
+  <li>Hesabında bir <b>API anahtarı</b> oluştur ve bir yere kopyala. Bu anahtarı 3. adımda siteye gireceksin.</li>
+</ol>
+</section>
+
+<section class="sec">
+<h2>2. Siteyi aç (istersen uygulama gibi yükle)</h2>
 <ol>
   <li>Şu adresi aç: <a href="https://ahmura09-droid.github.io/Physics-notebook/">ahmura09-droid.github.io/Physics-notebook</a></li>
   <li>Bir ders, bir bölüm ve <b>Problems</b> sekmesinden herhangi bir soru seç.</li>
   <li>Sorunun sağ üst köşesindeki <b>turuncu yuvarlak düğmeye</b> bas. Alttan bir panel açılır.</li>
 </ol>
+<p><b>Telefona uygulama gibi yüklemek için</b> (isteğe bağlı):</p>
+<ul>
+  <li><b>Android (Chrome):</b> Siteyi açtıktan sonra sağ üstteki <b>3 nokta</b> menüsüne bas, <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.</li>
+  <li><b>iPhone (Safari):</b> Alttaki <b>Paylaş</b> düğmesine (yukarı ok olan kare) bas, <b>Ana Ekrana Ekle</b>'yi seç.</li>
+</ul>
+<p>Ana ekranda bir simge çıkar ve site normal bir uygulama gibi açılır. Bir kez açtıktan sonra konu anlatımları, sorular, çözümler ve kalem notları <b>internetsiz de</b> çalışır. Yapay zekâ öğretmen ise internet ister.</p>
 </section>
 
 <section class="sec">
-<h2>2. Anahtarını gir</h2>
+<h2>3. Anahtarını gir</h2>
 <ol>
-  <li>Panel ilk açılışta <b>API anahtarı</b> kutusunu gösterir. Evren'den aldığın anahtarı buraya yapıştır.</li>
+  <li>Panel ilk açılışta <b>API anahtarı</b> kutusunu gösterir. 1. adımda Evren'den aldığın anahtarı buraya yapıştır.</li>
   <li><b>Model</b> listesinden bir model seç. Başlamak için <code>deepseek-v4.1-flash</code> ya da <code>qwen3-vl-30b</code> iyi bir seçim, ikisi de hızlı. <code>glm-5.3</code> daha güçlü ama yavaş cevap verir.</li>
   <li><b>Kaydet</b>'e bas.</li>
 </ol>
@@ -47,7 +62,7 @@ main{max-width:760px}
 <section class="sec" id="yol">
 <h2>Bağlantı yolu: iki seçenek</h2>
 <p>Evren'in sunucusu tarayıcıdan gelen isteklere doğrudan izin vermiyor. Bu yüzden istekler küçük bir aracı sunucu (Cloudflare Worker) üzerinden gider. İki seçeneğin var:</p>
-<div class="box ex"><b>A) Hiçbir şey kurma (en kolayı).</b> Site varsayılan olarak sitenin sahibinin kurduğu aracı sunucuyu kullanır: <code>https://evren-proxy.ahmura09.workers.dev</code>. 2. adımdan sonra başka bir şey yapmana gerek yok. Bu aracı sunucu anahtarını kaydetmez, sadece Evren'e iletir. Kodu herkese açık: <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a>. Ama anahtarın onun üzerinden geçtiği için sitenin sahibine güvenmen gerekir.</div>
+<div class="box ex"><b>A) Hiçbir şey kurma (en kolayı).</b> Site varsayılan olarak sitenin sahibinin kurduğu aracı sunucuyu kullanır: <code>https://evren-proxy.ahmura09.workers.dev</code>. 3. adımdan sonra başka bir şey yapmana gerek yok. Bu aracı sunucu anahtarını kaydetmez, sadece Evren'e iletir. Kodu herkese açık: <a href="https://github.com/ahmura09-droid/Physics-notebook/blob/main/proxy/worker.js">worker.js</a>. Ama anahtarın onun üzerinden geçtiği için sitenin sahibine güvenmen gerekir.</div>
 <div class="box tip"><b>B) Kendi aracı sunucunu kur (yaklaşık 5 dakika, ücretsiz).</b> Anahtarın sadece senin kurduğun sunucudan geçer.
 <ol>
   <li><a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com/sign-up</a> adresinden ücretsiz hesap aç ve e-postanı doğrula. Doğrulamadan deploy edemezsin.</li>
@@ -59,7 +74,7 @@ main{max-width:760px}
 </section>
 
 <section class="sec">
-<h2>3. Evren kullanım şartlarını onayla (sadece ilk sefer)</h2>
+<h2>4. Evren kullanım şartlarını onayla (sadece ilk sefer)</h2>
 <ol>
   <li>İlk sorunu yazıp <b>Gönder</b>'e bas.</li>
   <li>Evren senden kullanım şartlarını kabul etmeni isterse panelde <b>Şartları göster</b> düğmesi çıkar. Bas ve metni oku.</li>
@@ -68,7 +83,7 @@ main{max-width:760px}
 </section>
 
 <section class="sec">
-<h2>4. Kullanım</h2>
+<h2>5. Kullanım</h2>
 <ol>
   <li>Neyi anlamadığını yaz, ör. "2. adımda işaret neden eksi?". Yapay zekâ sorunun metnini, sitedeki çözümü ve bölümün konu anlatımını bilir.</li>
   <li>Beğendiğin bir cevabın altındaki <b>☆ Cevabı kaydet</b>'e bas. Kaydettiklerin o soruda her açılışta görünür ve sohbete onların üzerinden devam edebilirsin. Kayıtlar sadece o cihazda tutulur.</li>
@@ -92,6 +107,10 @@ main{max-width:760px}
   <dt>Turuncu düğmeyi göremiyorum</dt>
   <dd>Site eski sürümde kalmış. Sayfayı yenile (bilgisayarda Ctrl+Shift+R). Telefonda uygulamayı kapatıp tekrar aç.</dd>
 </dl>
+</section>
+<section class="sec">
+<h2>Güncellemeler ve geri dönüş</h2>
+<p>Site, kullananların geri dönüşlerine göre ara ara güncelleniyor. Güncellemeler kendiliğinden gelir; site yeni sürüme geçince sayfa bir kez kendiliğinden yenilenebilir. Bir hata görürsen ya da bir önerin olursa siteyi paylaşan kişiye yaz.</p>
 </section>
 <p><a class="btn primary" href="./#home">Siteye git</a></p>
 </main>
