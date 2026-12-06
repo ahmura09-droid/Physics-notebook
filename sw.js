@@ -1,5 +1,5 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-2ac86cfd5c';
+const CACHE = 'pn-f38b2e24a3';
 const FILES = [
   './',
   './app.css',

@@ -524,8 +524,31 @@ function Pad(sheet, area, cv, pid) {
     cur = { c: color, w: size, p: [x, y, p] };
   }
   const RAW = false;   // pointerrawupdate was slower on the tablet than coalesced pointermove events
+  // Samsung S Pen (Chrome, Android): holding the side button sends no pointerdown, only pointermove
+  // with buttons=1 and pressure 0, plus a contextmenu. Treat that as "button held": erase whole strokes under the pen.
+  let hoverErase = null, hoverTimer = 0;
+  function sideHeld(e) { return e.pointerType === 'pen' && activeId === null && e.buttons !== 0 && (!e.pressure || (e.buttons & ~1) !== 0); }
+  function hoverEraseAt(e) {
+    origin(); setXf();
+    if (!hoverErase) hoverErase = { mode: 'stroke', before: state.strokes.slice(), changed: false };
+    const prev = erasing; erasing = hoverErase;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (evs.length ? evs : [e])) { const [x, y] = pt(ev); eraseAt(x, y); }
+    erasing = prev;
+    clearTimeout(hoverTimer); hoverTimer = setTimeout(endHoverErase, 600);
+  }
+  function endHoverErase() {
+    clearTimeout(hoverTimer);
+    const er = hoverErase; hoverErase = null; if (!er) return;
+    redraw();
+    if (er.changed) { undo.push({ t: 'snap', before: er.before, after: state.strokes.slice() }); redo.length = 0; changed(); }
+  }
   function move(e) {
     if (e.pointerType === 'pen') setPenNear(true);
+    if (activeId === null && e.pointerType === 'pen') {
+      if (sideHeld(e)) { e.preventDefault(); hoverEraseAt(e); return; }
+      if (hoverErase) endHoverErase();
+    }
     if (e.pointerId !== activeId) return;
     e.preventDefault();
     if (RAW && e.type === 'pointermove') return;
@@ -566,8 +589,11 @@ function Pad(sheet, area, cv, pid) {
   host.addEventListener('pointermove', move);
   host.addEventListener('pointerup', up);
   host.addEventListener('pointercancel', up);
-  host.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) setPenNear(false); });
-  host.addEventListener('contextmenu', e => { if (!overlay || e.pointerType === 'pen' || penNear || activeId !== null) e.preventDefault(); });
+  host.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) { setPenNear(false); endHoverErase(); } });
+  host.addEventListener('contextmenu', e => {
+    if (!overlay || e.pointerType === 'pen' || penNear || activeId !== null || hoverErase) e.preventDefault();
+    if (penNear && activeId === null) hoverEraseAt(e);   // S Pen side button reports as contextmenu
+  });
   host.addEventListener('touchstart', onTouch, { passive: false });
   host.addEventListener('touchmove', onTouch, { passive: false });
   host.style.touchAction = overlay ? '' : 'pan-y';
