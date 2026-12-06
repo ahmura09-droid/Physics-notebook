@@ -90,6 +90,14 @@ function tutorText(ch, p) {
     (ch.sections || []).map(x => '## ' + x.title + (x.pages ? ' (Book pp. ' + x.pages + ')' : '') + '\n' + aiText(x.html, ch.course)).join('\n\n');
 }
 
+function chapterTutorText(ch) {
+  const c = COURSES[ch.course];
+  return 'Course: ' + c.code + ' ' + c.name + '\nChapter ' + ch.id + ': ' + ch.title + (ch.source ? '\nSource: ' + ch.source : '') +
+    '\n\nPROBLEMS OF THIS CHAPTER ON THE SITE: ' + ch.problems.map(x => ptitle(ch, x) + (x.topic ? ' (' + x.topic + ')' : '')).join('; ') +
+    '\n\nTHEORY PAGE THE STUDENT IS READING (lecture-note summary; equation numbers match the site):\n' +
+    (ch.sections || []).map(x => '## ' + x.title + (x.pages ? ' (Book pp. ' + x.pages + ')' : '') + '\n' + aiText(x.html, ch.course)).join('\n\n');
+}
+
 function typeset(el) {
   const go = () => { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetClear && MathJax.typesetClear([el]); MathJax.typesetPromise([el]).then(() => window.dispatchEvent(new Event('typeset'))).catch(() => {}); } };
   if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(go);
@@ -133,7 +141,10 @@ function viewChapter(ch, target) {
     '<canvas class="ink" id="ink"></canvas></div></div>' +
     '<div class="navrow"><a class="btn primary" href="#' + ch.course + '-' + ch.id + '-problems">Go to problems</a></div>';
   typeset(app);
-  curPad = Pad(document.getElementById('sheet'), null, document.getElementById('ink'), 'k-' + ch.course + '-' + ch.id);
+  const kid = 'k-' + ch.course + '-' + ch.id;
+  curPad = Pad(document.getElementById('sheet'), null, document.getElementById('ink'), kid);
+  curTutor = { id: kid, kind: 'chapter', title: 'Chapter ' + ch.id + ': ' + ch.title, text: chapterTutorText(ch), anchor: app.querySelector('.inkfit') };
+  if (window.TUTOR) TUTOR.mount(kid, document.getElementById('sheet'));
   scrollToTarget(target);
 }
 
@@ -165,7 +176,7 @@ function viewProblems(ch) {
   window.scrollTo(0, 0);
 }
 
-let curPad = null;
+let curPad = null, curTutor = null;   // curTutor: what the AI tutor knows about the page on screen
 function viewProblem(ch, n) {
   const c = COURSES[ch.course];
   const i = ch.problems.findIndex(p => String(p.n) === String(n));
@@ -201,9 +212,10 @@ function viewProblem(ch, n) {
   });
   document.getElementById('askBtn').addEventListener('click', () => {
     if (!window.TUTOR) return;
-    TUTOR.open({ id: pid, title: ptitle(ch, p), text: tutorText(ch, p), anchor: app.querySelector('.inkfit') });
+    TUTOR.open(curTutor);
   });
-  if (window.TUTOR) TUTOR.badge(pid);
+  curTutor = { id: pid, kind: 'problem', title: ptitle(ch, p), text: tutorText(ch, p), anchor: app.querySelector('.inkfit') };
+  if (window.TUTOR) { TUTOR.badge(pid); TUTOR.mount(pid, document.getElementById('sheet')); }
   if (reopenSol) { reopenSol = false; sol.hidden = false; sb.textContent = 'Hide solution'; sb.setAttribute('aria-expanded', true); typeset(sol); }
   typeset(app.querySelector('.qtext'));
   curPad = Pad(document.getElementById('sheet'), document.getElementById('padarea'), document.getElementById('ink'), pid);
@@ -241,6 +253,7 @@ function labelFor(h) {
 function route() {
   closePop();
   if (curPad) { curPad.destroy(); curPad = null; }
+  curTutor = null;
   render();
   updateBack();
   if (pendingY !== null) {
@@ -504,7 +517,7 @@ function Pad(sheet, area, cv, pid) {
   function down(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (!canDraw(e) || activeId !== null) return;
-    if (e.target.closest && e.target.closest('a,button,input,textarea,select')) return;
+    if (e.target.closest && e.target.closest('a,button,input,textarea,select,.anote')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     activeId = e.pointerId; touchedSinceOpen = true;
@@ -648,6 +661,10 @@ window.SITE = {
     EQ[ch.course] = EQ[ch.course] || {};
     Object.entries(ch.equations || {}).forEach(([n, q]) => { EQ[ch.course][n] = Object.assign({ ch: ch.id }, q); });
   },
-  start() { window.addEventListener('hashchange', route); route(); }
+  start() {
+    window.addEventListener('hashchange', route);
+    tools.addEventListener('click', e => { if (e.target.closest('[data-act=ai]') && curTutor && window.TUTOR) TUTOR.open(curTutor); });
+    route();
+  }
 };
 })();

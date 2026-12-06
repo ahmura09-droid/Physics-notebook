@@ -114,9 +114,12 @@ function build() {
   $('tForm').onsubmit = e => { e.preventDefault(); send($('tIn').value); };
   $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('tIn').value); } });
   $('tMsgs').onclick = e => {
-    const b = e.target.closest('button[data-save],button[data-del]'); if (!b || !cur) return;
+    const b = e.target.closest('button[data-save],button[data-del],button[data-add]'); if (!b || !cur) return;
     const sv = loadSaved(cur.id);
-    if (b.hasAttribute('data-save')) {
+    if (b.hasAttribute('data-add')) {
+      const qa = b.closest('.tmsg')._qa; if (!qa) return;
+      if (addNote(qa.q, qa.a)) { b.textContent = '✓ Sayfaya eklendi'; b.disabled = true; note('Cevap sayfaya not olarak eklendi. Paneli kapatınca görürsün; tutup sürükleyebilir, 📌 ile sabitleyebilirsin.'); }
+    } else if (b.hasAttribute('data-save')) {
       const qa = b.closest('.tmsg')._qa; if (!qa || sv.some(s => s.a === qa.a)) return;
       sv.push({ q: qa.q, a: qa.a, t: Date.now() }); storeSaved(cur.id, sv);
       b.disabled = true; b.textContent = '★ Kaydedildi';
@@ -159,7 +162,7 @@ function bubble(role, content) {
 function actions(d, q, a) {
   d._qa = { q, a };
   const done = loadSaved(cur.id).some(s => s.a === a);
-  d.insertAdjacentHTML('beforeend', '<div class="tact"><button class="tlink" data-save' + (done ? ' disabled>★ Kaydedildi' : '>☆ Cevabı kaydet') + '</button></div>');
+  d.insertAdjacentHTML('beforeend', '<div class="tact"><button class="tlink" data-add title="Bu cevabı sayfaya not olarak ekle">＋ Sayfaya ekle</button><button class="tlink" data-save' + (done ? ' disabled>★ Kaydedildi' : '>☆ Cevabı kaydet') + '</button></div>');
 }
 function draw() {
   const m = panel.querySelector('#tMsgs'); m.innerHTML = '';
@@ -169,10 +172,11 @@ function draw() {
     sv.forEach((x, i) => {
       bubble('user', x.q);
       const d = bubble('assistant', x.a); d.classList.add('saved');
-      d.insertAdjacentHTML('beforeend', '<div class="tact"><span>★ Kaydedildi · ' + new Date(x.t).toLocaleDateString('tr-TR') + '</span><button class="tlink" data-del="' + i + '">Sil</button></div>');
+      d._qa = { q: x.q, a: x.a };
+      d.insertAdjacentHTML('beforeend', '<div class="tact"><span>★ Kaydedildi · ' + new Date(x.t).toLocaleDateString('tr-TR') + '</span><button class="tlink" data-add>＋ Sayfaya ekle</button><button class="tlink" data-del="' + i + '">Sil</button></div>');
     });
     note(list.length ? '' : 'Bunların üzerine sohbete devam edebilirsin.');
-  } else if (!list.length) note('Bu sorunun metnini, sitedeki çözümünü ve bölümün konu anlatımını biliyorum. Hangi adımı ya da kavramı anlamadığını yaz.');
+  } else if (!list.length) note(cur.kind === 'chapter' ? 'Bu bölümün konu anlatımını ve sorularını biliyorum. Anlamadığın kısmı ya da denklemi yaz.' : 'Bu sorunun metnini, sitedeki çözümünü ve bölümün konu anlatımını biliyorum. Hangi adımı ya da kavramı anlamadığını yaz.');
   list.forEach((x, i) => { const d = bubble(x.role, x.content); if (x.role === 'assistant' && list[i - 1]) actions(d, list[i - 1].content, x.content); });
   panel.querySelector('#tChips').hidden = list.length > 0;
   typeset(m); m.scrollTop = list.length || !sv.length ? m.scrollHeight : 0;
@@ -198,8 +202,10 @@ function close() { if (!panel || panel.hidden) return; panel.hidden = true; docu
 
 function system(ctx) {
   return 'You are a patient, friendly physics tutor inside a university physics study website. ' +
-    'The student is looking at ONE problem; its statement and the step-by-step solution shown on the site are below, with the references the site cites ' +
-    '(lecture-note pages and textbook equations), followed by the theory page of the same chapter. Help the student understand the part they are stuck on, using the theory page when it helps.\n' +
+    (ctx.kind === 'chapter'
+      ? 'The student is reading the THEORY PAGE of one chapter (below, with the list of the chapter\'s problems). Help them understand the part they are stuck on; point to the sections and equation numbers of the page.\n'
+      : 'The student is looking at ONE problem; its statement and the step-by-step solution shown on the site are below, with the references the site cites ' +
+        '(lecture-note pages and textbook equations), followed by the theory page of the same chapter. Help the student understand the part they are stuck on, using the theory page when it helps.\n') +
     'Rules:\n- Reply in the language the student writes in (usually Turkish). Keep physics terms clear; you may give the English term in parentheses.\n' +
     '- Be concise and focused on their exact question. Follow the method and notation of the site solution, and point to its steps, equations and note pages when useful.\n' +
     '- If they ask for a hint, give only the next idea, not the final answer.\n' +
@@ -364,5 +370,63 @@ async function send(text) {
   }
 }
 
-window.TUTOR = { open, close, badge };
+/* ---------- answer notes pinned on the page ----------
+   "Sayfaya ekle" drops the answer on the page as a small round note. It lives inside the scaled page (#sheet), so it
+   scrolls and zooms with the content. Drag it by its dot or title bar; 📌 locks it in place. Saved per page in this browser. */
+const notesKey = id => 'tutor:notes:' + id;
+let page = null;   // { id, sheet } of the page on screen
+function loadNotes(id) { try { return JSON.parse(localStorage.getItem(notesKey(id)) || '[]'); } catch (e) { return []; } }
+function storeNotes(id, arr) { try { if (arr.length) localStorage.setItem(notesKey(id), JSON.stringify(arr)); else localStorage.removeItem(notesKey(id)); } catch (e) {} }
+function mount(id, sheet) { page = { id, sheet }; loadNotes(id).forEach(n => sheet.appendChild(noteEl(n))); }
+function scaleOf(sheet) { return (sheet.getBoundingClientRect().width / sheet.offsetWidth) || 1; }
+function addNote(q, a) {
+  if (!page || !cur || page.id !== cur.id || !document.body.contains(page.sheet)) return false;
+  const sh = page.sheet, k = scaleOf(sh), r = sh.getBoundingClientRect();
+  const n = { id: Date.now().toString(36), q, a, open: true, pinned: false,
+    x: Math.max(0, sh.offsetWidth - 380), y: Math.round(Math.min(Math.max(0, (90 - r.top) / k), Math.max(0, sh.offsetHeight - 60))) };
+  const arr = loadNotes(page.id); arr.push(n); storeNotes(page.id, arr);
+  const el = noteEl(n); sh.appendChild(el); typeset(el.querySelector('.abody'));
+  return true;
+}
+function noteEl(n) {
+  const id = page.id, sh = page.sheet;
+  const el = document.createElement('div');
+  el.className = 'anote' + (n.open ? ' open' : '') + (n.pinned ? ' pinned' : '');
+  el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+  el.innerHTML = '<button class="adot" title="Yapay zekâ notu" aria-label="Yapay zekâ notunu aç">AI</button>' +
+    '<div class="acard" role="note"><div class="ahead"><span class="agrip">Yapay zekâ notu</span>' +
+      '<button class="apin" title="Sabitle / serbest bırak" aria-pressed="' + !!n.pinned + '">📌</button><button class="amin" title="Küçült">–</button><button class="adel" title="Notu sil">×</button></div>' +
+    '<div class="aq">' + esc(n.q) + '</div><div class="abody">' + md(n.a) + '</div></div>';
+  const upd = patch => { Object.assign(n, patch); const arr = loadNotes(id), i = arr.findIndex(x => x.id === n.id); if (i >= 0) { arr[i] = n; storeNotes(id, arr); } };
+  let typed = false;
+  const show = on => { el.classList.toggle('open', on); upd({ open: on }); if (on && !typed) { typed = true; typeset(el.querySelector('.abody')); } };
+  if (n.open) { typed = true; setTimeout(() => typeset(el.querySelector('.abody')), 0); }
+  el.querySelector('.amin').onclick = () => show(false);
+  el.querySelector('.adel').onclick = () => { const arr = loadNotes(id).filter(x => x.id !== n.id); storeNotes(id, arr); el.remove(); };
+  el.querySelector('.apin').onclick = e => { const p = !n.pinned; el.classList.toggle('pinned', p); e.currentTarget.setAttribute('aria-pressed', p); upd({ pinned: p }); };
+  // drag (dot or title bar); a tap on the dot opens the note
+  el.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('.adot,.ahead'); if (!handle || (e.target.closest('.ahead button'))) return;
+    e.stopPropagation();
+    const k = scaleOf(sh), sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y;
+    let moved = false;
+    if (!n.pinned) { e.preventDefault(); try { handle.setPointerCapture(e.pointerId); } catch (_) {} }
+    const mv = ev => {
+      if (n.pinned) return;
+      const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+      if (!moved && Math.hypot(dx, dy) * k < 5) return;
+      moved = true;
+      n.x = Math.round(Math.min(Math.max(0, ox + dx), sh.offsetWidth - 40)); n.y = Math.round(Math.min(Math.max(0, oy + dy), sh.offsetHeight - 40));
+      el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+    };
+    const up = () => {
+      handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+      if (moved) upd({ x: n.x, y: n.y }); else if (handle.classList.contains('adot')) show(true);
+    };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  });
+  return el;
+}
+
+window.TUTOR = { open, close, badge, mount };
 })();
