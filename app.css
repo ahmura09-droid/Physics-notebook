@@ -157,7 +157,11 @@ body.focus.has-tools .tools{top:50%}
 .btn.danger{background:#d2452b;color:#fff;border-color:#d2452b}
 /* ---------- AI tutor ("Anlamadığın yeri sor") ---------- */
 .tools{max-height:calc(100dvh - 20px);overflow-y:auto;scrollbar-width:none}
-.tools .tbai{color:light-dark(#b4492f,#f4b3a3)}
+.tools .tbai{color:light-dark(#b4492f,#f4b3a3);position:relative}
+.tools .tbai .tbadge{top:2px;right:4px}
+.acard{position:relative}
+.aconf{position:absolute;inset:0;border-radius:12px;background:color-mix(in srgb,var(--paper) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;text-align:center}
+.aconf p{margin:0 0 6px;font-weight:700}
 .anote{position:absolute;z-index:5;font-size:15px;line-height:1.5}
 .adot{width:40px;height:40px;border-radius:50%;background:var(--coral);color:#fff;border:2px solid #fff;font:inherit;font-weight:800;font-size:13px;
   box-shadow:0 3px 10px rgba(10,20,40,.28);cursor:grab;touch-action:none;padding:0}
@@ -174,13 +178,8 @@ body.focus.has-tools .tools{top:50%}
 .abody{padding:2px 12px 10px;max-height:280px;overflow:auto;font-size:14.5px}
 .abody p{margin:5px 0}.abody ul{margin:4px 0;padding-left:20px}
 .abody mjx-container[display=true]{overflow-x:auto;overflow-y:hidden;max-width:100%}
-.tfabwrap{position:sticky;top:70px;height:0;z-index:6;pointer-events:none}
-.tfab{pointer-events:auto;position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:var(--coral);color:#fff;
-  display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(10,20,40,.25)}
-.tfab:hover{filter:brightness(1.06)}
 .tbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;line-height:18px;text-align:center}
 .tbadge[hidden]{display:none}
-body.tutor-open .tfab{display:none}
 .tutor{position:fixed;right:12px;bottom:12px;height:min(66vh,640px);z-index:45;width:min(430px,calc(100vw - 24px));display:flex;flex-direction:column;
   background:color-mix(in srgb,var(--paper) 80%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(10,20,40,.28);overflow:hidden}
 .tutor[hidden]{display:none}
@@ -224,4 +223,4 @@ body.tutor-open .tfab{display:none}
   .tutor{left:0;right:0;bottom:0;top:auto;height:70dvh;width:auto;border-radius:16px 16px 0 0}
   body.tutor-open .tools{display:none}
 }
-@media print{.tutor,.tfabwrap{display:none}}
+@media print{.tutor{display:none}}

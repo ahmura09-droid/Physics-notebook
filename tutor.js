@@ -62,7 +62,7 @@ function storeSaved(id, arr) { try { if (arr.length) localStorage.setItem(savedK
 function badge(id) {
   const b = document.getElementById('askBadge'); if (!b) return;
   const n = loadSaved(id).length; b.hidden = !n; b.textContent = n;
-  b.parentElement.title = 'Anlamadığın yeri sor' + (n ? ' · ' + n + ' kayıtlı cevap' : '');
+  b.parentElement.title = 'Yapay zekâ öğretmen' + (n ? ' · ' + n + ' kayıtlı cevap' : '');
 }
 let cur = null, panel = null, busy = null;
 
@@ -402,7 +402,14 @@ function noteEl(n) {
   const show = on => { el.classList.toggle('open', on); upd({ open: on }); if (on && !typed) { typed = true; typeset(el.querySelector('.abody')); } };
   if (n.open) { typed = true; setTimeout(() => typeset(el.querySelector('.abody')), 0); }
   el.querySelector('.amin').onclick = () => show(false);
-  el.querySelector('.adel').onclick = () => { const arr = loadNotes(id).filter(x => x.id !== n.id); storeNotes(id, arr); el.remove(); };
+  el.querySelector('.adel').onclick = () => {   // ask first
+    if (el.querySelector('.aconf')) return;
+    el.querySelector('.acard').insertAdjacentHTML('beforeend', '<div class="aconf"><p>Bu notu silmek istiyor musun?</p><div><button class="btn danger" data-y>Sil</button> <button class="btn" data-n>Vazgeç</button></div></div>');
+    const box = el.querySelector('.aconf');
+    box.querySelector('[data-n]').onclick = () => box.remove();
+    box.querySelector('[data-y]').onclick = () => { storeNotes(id, loadNotes(id).filter(x => x.id !== n.id)); el.remove(); };
+    box.querySelector('[data-n]').focus();
+  };
   el.querySelector('.apin').onclick = e => { const p = !n.pinned; el.classList.toggle('pinned', p); e.currentTarget.setAttribute('aria-pressed', p); upd({ pinned: p }); };
   // drag (dot or title bar); a tap on the dot opens the note
   el.addEventListener('pointerdown', e => {

@@ -144,7 +144,7 @@ function viewChapter(ch, target) {
   const kid = 'k-' + ch.course + '-' + ch.id;
   curPad = Pad(document.getElementById('sheet'), null, document.getElementById('ink'), kid);
   curTutor = { id: kid, kind: 'chapter', title: 'Chapter ' + ch.id + ': ' + ch.title, text: chapterTutorText(ch), anchor: app.querySelector('.inkfit') };
-  if (window.TUTOR) TUTOR.mount(kid, document.getElementById('sheet'));
+  if (window.TUTOR) { TUTOR.badge(kid); TUTOR.mount(kid, document.getElementById('sheet')); }
   scrollToTarget(target);
 }
 
@@ -191,8 +191,7 @@ function viewProblem(ch, n) {
     '<div class="qbar"><span class="tag">' + esc(ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
       (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(plab(ch, prev)) + '</a> ' : '') +
       (next ? '<a class="btn" href="' + link(next) + '">' + esc(plab(ch, next)) + ' ›</a>' : '') + '</span></div>' +
-    '<div class="inkfit"><div class="tfabwrap"><button class="tfab" id="askBtn" title="Anlamadığın yeri sor" aria-label="Anlamadığın yeri sor"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.2" r=".4" fill="currentColor" stroke="currentColor"/></svg><span class="tbadge" id="askBadge" hidden></span></button></div>' +
-    '<div class="sheet" id="sheet">' +
+    '<div class="inkfit"><div class="sheet" id="sheet">' +
       '<div class="qtext"><span class="qn">' + esc(plab(ch, p)) + '</span>' + fmt(p.q, ch.course) +
         (p.fig ? '<img class="qfig" alt="Figure for problem ' + esc(plab(ch, p)) + '" src="figs/' + ch.course + '/' + esc(p.fig) + '">' : '') + '</div>' +
       '<div class="padarea" id="padarea"></div>' +
@@ -209,10 +208,6 @@ function viewProblem(ch, n) {
   sb.addEventListener('click', () => {
     const open = sol.hidden; sol.hidden = !open; sb.textContent = open ? 'Hide solution' : 'Show solution'; sb.setAttribute('aria-expanded', open);
     if (open) typeset(sol);
-  });
-  document.getElementById('askBtn').addEventListener('click', () => {
-    if (!window.TUTOR) return;
-    TUTOR.open(curTutor);
   });
   curTutor = { id: pid, kind: 'problem', title: ptitle(ch, p), text: tutorText(ch, p), anchor: app.querySelector('.inkfit') };
   if (window.TUTOR) { TUTOR.badge(pid); TUTOR.mount(pid, document.getElementById('sheet')); }
