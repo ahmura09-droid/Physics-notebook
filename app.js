@@ -407,7 +407,7 @@ function Pad(sheet, area, cv, pid) {
   document.body.classList.add('has-tools'); tools.hidden = false;
   const state = decode(store('pad:' + pid));
   let localT = +(store('padt:' + pid) || 0);
-  let tool = 'pen', color = 0, size = 1, scale = 1, dpr = 1, lastEraser = 'stroke';
+  let tool = 'pen', color = 1, size = 0, scale = 1, dpr = 1, lastEraser = 'stroke';
   const undo = [], redo = [];
   let cur = null, erasing = null, activeId = null, touchedSinceOpen = false, saveTimer = 0, dead = false;
   let penNear = false, penTimer = 0;
@@ -520,7 +520,7 @@ function Pad(sheet, area, cv, pid) {
     const btnErase = penButton(e);
     origin(); setXf();
     const [x, y, p] = pt(e);
-    if (tool !== 'pen' || btnErase) { erasing = { mode: tool === 'area' ? 'area' : (tool === 'erase' ? 'stroke' : lastEraser), before: state.strokes.slice(), changed: false }; eraseAt(x, y); return; }
+    if (tool !== 'pen' || btnErase) { erasing = { mode: btnErase ? 'stroke' : (tool === 'area' ? 'area' : 'stroke'), before: state.strokes.slice(), changed: false }; eraseAt(x, y); return; }
     cur = { c: color, w: size, p: [x, y, p] };
   }
   const RAW = false;   // pointerrawupdate was slower on the tablet than coalesced pointermove events
@@ -535,7 +535,7 @@ function Pad(sheet, area, cv, pid) {
     if (e.pointerId !== activeId) return;
     if (cur && penButton(e)) {   // pen button pressed in the middle of a stroke: drop the stroke and erase instead
       cur = null; redraw();
-      erasing = { mode: tool === 'area' ? 'area' : lastEraser, before: state.strokes.slice(), changed: false };
+      erasing = { mode: 'stroke', before: state.strokes.slice(), changed: false };
     }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
@@ -614,6 +614,8 @@ function Pad(sheet, area, cv, pid) {
   function doClear() { undo.push({ t: 'clear', list: state.strokes.slice() }); redo.length = 0; state.strokes = []; redraw(); changed(); st.textContent = 'Cleared (Undo brings it back)'; }
   tools.addEventListener('click', onTools);
   setTool('pen');
+  tools.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', +x.dataset.color === color));
+  tools.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('on', +x.dataset.size === size));
   const moreBtn = document.getElementById('padMore');
   if (moreBtn) moreBtn.addEventListener('click', () => { state.h += 600; undo.push({ t: 'more' }); redo.length = 0; resize(); changed(); });
 
