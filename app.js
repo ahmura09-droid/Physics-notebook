@@ -474,7 +474,7 @@ function Pad(sheet, area, cv, pid) {
   function onScroll() { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; redraw(); }); }
   function pt(e) { return [(e.clientX - ox) / scale, (e.clientY - oy) / scale, e.pointerType === 'mouse' ? 0.5 : (e.pressure || 0.5)]; }
   // S Pen side button (or the eraser end of a stylus): Chrome reports it as buttons 2 (barrel) or 32 (eraser), button 2 or 5
-  function penButton(e) { return e.pointerType === 'pen' && (((e.buttons & 2) || (e.buttons & 32)) || e.button === 2 || e.button === 5); }
+  function penButton(e) { return e.pointerType === 'pen' && ((e.buttons & ~1) !== 0 || e.button > 0); }
   function canDraw(e) { return e.pointerType === 'pen' || e.pointerType === 'mouse'; }
   const AREA_R = [14, 24, 40];
   function eraseAt(x, y) {
@@ -664,4 +664,19 @@ window.SITE = {
     route();
   }
 };
+})();
+
+/* Pen debug readout: open the site with ?pendebug to see what the pen sends (type, button, buttons, pressure). */
+(function () {
+  if (!/pendebug/.test(location.search)) return;
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(20,24,33,.92);color:#fff;font:12px/1.35 monospace;padding:8px 10px;border-radius:8px;max-width:92vw;pointer-events:none;white-space:pre';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
+  const lines = []; let lastMove = '';
+  const log = e => {
+    const t = e.type + ' ' + (e.pointerType || '-') + ' button=' + e.button + ' buttons=' + e.buttons + (e.pressure !== undefined ? ' p=' + (+e.pressure).toFixed(2) : '');
+    if (e.type === 'pointermove') { if (t === lastMove) return; lastMove = t; }
+    lines.push(t); while (lines.length > 12) lines.shift(); box.textContent = 'PEN DEBUG\n' + lines.join('\n');
+  };
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'contextmenu', 'auxclick', 'mousedown', 'touchstart'].forEach(k => window.addEventListener(k, log, { capture: true, passive: true }));
 })();
