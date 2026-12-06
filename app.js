@@ -524,30 +524,36 @@ function Pad(sheet, area, cv, pid) {
     cur = { c: color, w: size, p: [x, y, p] };
   }
   const RAW = false;   // pointerrawupdate was slower on the tablet than coalesced pointermove events
-  // Samsung S Pen (Chrome, Android): holding the side button sends no pointerdown, only pointermove
-  // with buttons=1 and pressure 0, plus a contextmenu. Treat that as "button held": erase whole strokes under the pen.
-  let hoverErase = null, hoverTimer = 0;
-  function sideHeld(e) { return e.pointerType === 'pen' && activeId === null && e.buttons !== 0 && (!e.pressure || (e.buttons & ~1) !== 0); }
-  function hoverEraseAt(e) {
-    origin(); setXf();
-    if (!hoverErase) hoverErase = { mode: 'stroke', before: state.strokes.slice(), changed: false };
-    const prev = erasing; erasing = hoverErase;
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    for (const ev of (evs.length ? evs : [e])) { const [x, y] = pt(ev); eraseAt(x, y); }
-    erasing = prev;
-    clearTimeout(hoverTimer); hoverTimer = setTimeout(endHoverErase, 600);
+  // Samsung S Pen (Chrome, Android): the side button sends no pointerdown and no "held" state, only one
+  // pointermove with buttons=1 and pressure 0, then a contextmenu. So a press of the button toggles
+  // between the pen and the stroke eraser (the toolbar shows which one is on).
+  let lastPen = 0, lastToggle = 0, prevBtns = 0, lastUp = 0;
+  function sideClick() {
+    const now = Date.now(); if (now - lastToggle < 800 || now - lastUp < 300) return; lastToggle = now;
+    const y0 = window.scrollY, keep = () => { if (Math.abs(window.scrollY - y0) > 40) window.scrollTo(window.scrollX, y0); };
+    setTimeout(keep, 0); setTimeout(keep, 250); setTimeout(keep, 600);
+    setTool(tool === 'pen' ? 'erase' : 'pen');
+    st.textContent = tool === 'pen' ? 'Pen' : 'Stroke eraser (press the pen button again for the pen)';
   }
-  function endHoverErase() {
-    clearTimeout(hoverTimer);
-    const er = hoverErase; hoverErase = null; if (!er) return;
-    redraw();
-    if (er.changed) { undo.push({ t: 'snap', before: er.before, after: state.strokes.slice() }); redo.length = 0; changed(); }
-  }
+  const onCtx = e => {
+    if (dead) return;
+    if (Date.now() - lastPen < 1500 || e.pointerType === 'pen') {
+      e.preventDefault(); e.stopPropagation();
+      const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+      if (activeId === null) sideClick();
+    }
+  };
+  const onSel = e => { if (!dead && (penNear || Date.now() - lastPen < 1500)) e.preventDefault(); };
+  const onWinPen = e => { if (!dead && e.pointerType === 'pen') lastPen = Date.now(); };
+  window.addEventListener('contextmenu', onCtx, true);
+  document.addEventListener('selectstart', onSel, true);
+  window.addEventListener('pointermove', onWinPen, true);
+  window.addEventListener('pointerdown', onWinPen, true);
   function move(e) {
     if (e.pointerType === 'pen') setPenNear(true);
     if (activeId === null && e.pointerType === 'pen') {
-      if (sideHeld(e)) { e.preventDefault(); hoverEraseAt(e); return; }
-      if (hoverErase) endHoverErase();
+      const b = e.buttons; const press = b !== 0 && !e.pressure && prevBtns === 0; prevBtns = b;
+      if (press) { e.preventDefault(); sideClick(); return; }
     }
     if (e.pointerId !== activeId) return;
     e.preventDefault();
@@ -575,6 +581,7 @@ function Pad(sheet, area, cv, pid) {
   window.addEventListener('resize', resize);
   function up(e) {
     if (e.pointerId !== activeId) return;
+    lastUp = Date.now(); prevBtns = 0;
     activeId = null;
     if (e.pointerType === 'pen') setPenNear(true);
     if (erasing) { const er = erasing; erasing = null; redraw(); if (er.changed) { undo.push({ t: 'snap', before: er.before, after: state.strokes.slice() }); redo.length = 0; changed(); } return; }
@@ -589,11 +596,8 @@ function Pad(sheet, area, cv, pid) {
   host.addEventListener('pointermove', move);
   host.addEventListener('pointerup', up);
   host.addEventListener('pointercancel', up);
-  host.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) { setPenNear(false); endHoverErase(); } });
-  host.addEventListener('contextmenu', e => {
-    if (!overlay || e.pointerType === 'pen' || penNear || activeId !== null || hoverErase) e.preventDefault();
-    if (penNear && activeId === null) hoverEraseAt(e);   // S Pen side button reports as contextmenu
-  });
+  host.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' && activeId === null) { setPenNear(false); prevBtns = 0; } });
+  host.addEventListener('contextmenu', e => { if (!overlay || e.pointerType === 'pen' || penNear || activeId !== null) e.preventDefault(); });
   host.addEventListener('touchstart', onTouch, { passive: false });
   host.addEventListener('touchmove', onTouch, { passive: false });
   host.style.touchAction = overlay ? '' : 'pan-y';
@@ -671,7 +675,7 @@ function Pad(sheet, area, cv, pid) {
     }
   });
   return { destroy() {
-    dead = true; host.classList.remove('inkerase'); cv.remove(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
+    dead = true; window.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('selectstart', onSel, true); window.removeEventListener('pointermove', onWinPen, true); window.removeEventListener('pointerdown', onWinPen, true); host.classList.remove('inkerase'); cv.remove(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
     tools.hidden = true; document.body.classList.remove('has-tools');
     if (saveTimer) { clearTimeout(saveTimer); cloudSave(pid, localT, encode(state)); }
   } };
