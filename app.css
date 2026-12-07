@@ -224,3 +224,4 @@ body.focus.has-tools .tools{top:50%}
   body.tutor-open .tools{display:none}
 }
 @media print{.tutor{display:none}}
+.psec{font-size:17px;color:var(--muted);margin:24px 0 10px}

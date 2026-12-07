@@ -20,6 +20,13 @@ const COURSES = {
       ['1', 'Characteristic Features of Macroscopic Systems'], ['2', 'Basic Probability Concepts'], ['3', 'Statistical Description of Systems of Particles'],
       ['4', 'Thermal Interaction'], ['5', 'Microscopic Theory and Macroscopic Measurements'], ['6', 'Canonical Distribution in the Classical Approximation'], ['7', 'General Thermodynamic Interaction']
     ]
+  },
+  m201: {
+    code: 'MATH 201', name: 'Linear Algebra',
+    about: 'Theory and exercises: Gilbert Strang, Linear Algebra and Its Applications, 4th ed. Each exercise shows only the answer from the book\'s answer key.',
+    plan: [
+      ['1', 'Matrices and Gaussian Elimination'], ['2', 'Vector Spaces'], ['3', 'Orthogonality'], ['4', 'Determinants'], ['5', 'Eigenvalues and Eigenvectors']
+    ]
   }
 };
 
@@ -40,11 +47,11 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(k)
    @@n:4@@      source badge "Notes p.4"
    @@s:685@@    "Book p.685"                                  */
 function plab(ch, p) { return p.label || (ch.pfx + p.n); }
-function ptitle(ch, p) { return p.label ? p.label : 'Problem ' + ch.pfx + p.n; }
+function ptitle(ch, p) { return p.title || (p.label ? p.label : 'Problem ' + ch.pfx + p.n); }
 function fmt(html, course) {
   return html.replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
     let c = course, n = arg;
-    if (/^p\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
+    if (/^[a-z]\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
     const q = EQ[c] && EQ[c][n];
     if (t === 'E') {
       if (!q) return '<p>[equation ' + esc(n) + ' not found]</p>';
@@ -63,7 +70,7 @@ function fmt(html, course) {
 function aiText(html, course) {
   return String(html).replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
     let c = course, n = arg;
-    if (/^p\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
+    if (/^[a-z]\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
     const q = EQ[c] && EQ[c][n];
     const tex = q ? ' $' + q.tex + '$' : '';
     const name = q && q.desc ? ' (' + q.desc.replace(/<[^>]+>/g, '') + ')' : '';
@@ -169,10 +176,11 @@ function viewProblems(ch) {
   document.title = c.code + ' · ' + ch.id + ' Problems';
   app.innerHTML = chapterTitleBar(ch, 'q') +
     '<p class="lead">' + esc(ch.problemSource) + '. Tap a problem to open its page. Orange dot: you have written on it.</p>' +
-    '<div class="pgrid">' + ch.problems.map(p =>
+    (ch.groupBySec ? '<div>' : '<div class="pgrid">') + ch.problems.map((p, i) =>
+      (ch.groupBySec && (i === 0 || ch.problems[i - 1].sec !== p.sec) ? (i ? '</div>' : '') + '<h2 class="psec">' + esc(p.sec) + '</h2><div class="pgrid">' : '') +
       '<a class="pcard" href="#' + ch.course + '-' + ch.id + '-q' + p.n + '"><b>' + esc(plab(ch, p)) + (hasInk(ch.course + '-' + ch.id + '-' + p.n) ? '<span class="dot" title="Has writing"></span>' : '') +
       (p.level ? ' <span class="lvl lvl-' + esc(p.level.toLowerCase()) + '">' + esc(p.level) + '</span>' : '') + '</b>' +
-      (p.topic ? '<p class="ptopic">' + esc(p.topic) + '</p>' : '') + '<p>' + esc(p.brief || plain(p.q)) + '</p></a>').join('') + '</div>';
+      (p.topic ? '<p class="ptopic">' + esc(p.topic) + '</p>' : '') + '<p>' + esc(p.brief || plain(p.q)) + '</p></a>').join('') + '</div>' + (ch.groupBySec ? '</div>' : '');
   window.scrollTo(0, 0);
 }
 
@@ -199,19 +207,19 @@ function viewProblem(ch, n) {
     '</div></div>' +
     '<div class="padmore"><button class="btn" id="padMore">Add space below</button></div>' +
     '<p class="padhint">Write anywhere on the question or the grid with the S Pen. The line gets thicker the harder you press. Your hand can rest on the screen, and a finger swipe scrolls the page without drawing. Hold the pen button to erase.</p>' +
-    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show solution</button></div>' +
+    '<div class="solbtn"><button class="btn primary" id="solBtn" aria-expanded="false">Show ' + (ch.solWord || 'solution') + '</button></div>' +
     '<div class="sol" id="sol" hidden>' + fmt(p.sol, ch.course) + '</div>' +
     '<div class="navrow">' + (prev ? '<a class="btn" href="' + link(prev) + '">‹ Previous problem</a>' : '<span></span>') +
       '<a class="btn" href="#' + ch.course + '-' + ch.id + '-problems">All problems</a>' +
       (next ? '<a class="btn" href="' + link(next) + '">Next problem ›</a>' : '<span></span>') + '</div>';
   const sb = document.getElementById('solBtn'), sol = document.getElementById('sol');
   sb.addEventListener('click', () => {
-    const open = sol.hidden; sol.hidden = !open; sb.textContent = open ? 'Hide solution' : 'Show solution'; sb.setAttribute('aria-expanded', open);
+    const open = sol.hidden; sol.hidden = !open; sb.textContent = (open ? 'Hide ' : 'Show ') + (ch.solWord || 'solution'); sb.setAttribute('aria-expanded', open);
     if (open) typeset(sol);
   });
   curTutor = { id: pid, kind: 'problem', title: ptitle(ch, p), text: tutorText(ch, p), anchor: app.querySelector('.inkfit') };
   if (window.TUTOR) { TUTOR.badge(pid); TUTOR.mount(pid, document.getElementById('sheet')); }
-  if (reopenSol) { reopenSol = false; sol.hidden = false; sb.textContent = 'Hide solution'; sb.setAttribute('aria-expanded', true); typeset(sol); }
+  if (reopenSol) { reopenSol = false; sol.hidden = false; sb.textContent = 'Hide ' + (ch.solWord || 'solution'); sb.setAttribute('aria-expanded', true); typeset(sol); }
   typeset(app.querySelector('.qtext'));
   curPad = Pad(document.getElementById('sheet'), document.getElementById('padarea'), document.getElementById('ink'), pid);
   if (pendingY === null) window.scrollTo(0, 0);
@@ -236,7 +244,7 @@ backBox.addEventListener('click', e => {
   if (location.hash.slice(1) === r.hash) route(); else location.hash = r.hash;
 });
 function labelFor(h) {
-  const m = h.match(/^(p\d+)-(\d+)(?:-(.+))?$/);
+  const m = h.match(/^([a-z]\d+)-(\d+)(?:-(.+))?$/);
   if (!m) return 'previous page';
   const ch = CH[m[1] + '-' + m[2]], rest = m[3] || '';
   if (/^q/.test(rest) && ch) { const pp = ch.problems.find(x => String(x.n) === rest.slice(1)); return pp ? ptitle(ch, pp) : 'Problem ' + ch.pfx + rest.slice(1); }
@@ -262,7 +270,7 @@ function route() {
 function render() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h || h === 'home') return viewHome();
-  const m = h.match(/^(p\d+)-(\d+)(?:-(.+))?$/);
+  const m = h.match(/^([a-z]\d+)-(\d+)(?:-(.+))?$/);
   if (!m) return viewMissing();
   const ch = CH[m[1] + '-' + m[2]];
   if (!ch) return viewMissing();

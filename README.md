@@ -12,6 +12,7 @@ Yayın: artifact slug fd5a6b95-20d4-4508-a533-883cdba0af0d (https://claude.ai/ar
 Kaynak eşleme:
 - PHYS 201: Young 15e Bölüm 21–30 (PDF sayfa = kitap sayfa + 20). Sorular Serway 9e Bölüm 23–32 (Bölüm 23 PDF s.726–760). Notlar: "Phys 201 genel not" (Ch21 = s.1–14, Ch22 = s.15–25, Ch23 = s.26–36, Ch24 = s.37–48, Ch25 = s.49–55, Ch26 = s.53–61?; Ch27 manyetik s.62+). Serway soru sayfaları (PDF): 24→776–781, 25→804–812, 26→836–843.
 - PHYS 221: Reif Bölüm 1–7, anlatım + sorular.
+- MATH 201: Strang, Linear Algebra and Its Applications (4. baskı), Bölüm 1–5. Anlatım sadece soru istenen bölümler (1.3–1.6, 2.1–2.4, 2.6, 3.1–3.4, 4.2–4.4, 5.1–5.6). Sorularda çözüm yok, sadece kitabın cevap anahtarındaki cevap (yoksa 'cevap yok' notu). Soru no = <bölüm>_<no> (örn. #m201-1-q3_10), tekrar alıştırmaları R<no>. Bölüm ayarları: groupBySec (sorular kısım başlıklarıyla gruplu), solWord:'answer'.
 Durum (v6, 1795971840-c746): TAMAM. PHYS 201 Bölüm 21–30 (Young; sorular Serway 23–32, her bölümde 6) ve PHYS 221 Reif Bölüm 1–7 (her bölümde 6 soru, cevaplar kitabın cevap anahtarıyla kontrol edildi) yayında.
 Reif soruları: 1: 1,6,5,8,10,7 · 2: 1,3,6,9,13,7 · 3: 2,3,4,6,7,5 · 4: 2,3,4,21,9,22 · 5: 3,18,16,12,13,14 · 6: 14,2,7,10,19,21.
 Çevrimdışı kullanım: index.html dosyasını tarayıcıda aç. Bulut kaydı yalnızca artifact linkinde çalışır; çizimler cihazda da saklanır.

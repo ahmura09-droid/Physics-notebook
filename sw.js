@@ -1,9 +1,19 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-1d1d21d807';
+const CACHE = 'pn-935a0b923b';
 const FILES = [
   './',
   './app.css',
   './app.js',
+  './content/m201-1-q.js',
+  './content/m201-1.js',
+  './content/m201-2-q.js',
+  './content/m201-2.js',
+  './content/m201-3-q.js',
+  './content/m201-3.js',
+  './content/m201-4-q.js',
+  './content/m201-4.js',
+  './content/m201-5-q.js',
+  './content/m201-5.js',
   './content/p201-21-q.js',
   './content/p201-21.js',
   './content/p201-22-q.js',
