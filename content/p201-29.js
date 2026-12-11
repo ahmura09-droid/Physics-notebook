@@ -1,12 +1,12 @@
 /* PHYS 201 · Chapter 29. Theory: Young & Freedman 15e, Ch. 29 (pp. 954–977). Problems: Serway & Jewett 9e, Ch. 31.
-   Solution sources: "Phys 201 genel not" pp. 83–88 (Notes), then Young (Book). */
+   Solution sources: "Phys 201 genel not" pp. 83–88 (Notes), "Finale kadar" pp. 7–11, 22–26 (Final notes), then Young (Book). */
 (function () {
 const R = String.raw;
 window.__p201_29 = {
   course: 'p201', id: '29',
   title: 'Electromagnetic Induction',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 29 (pp. 954–977). Problems: Serway & Jewett 9e, Chapter 31 "Faraday\'s Law".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 31, from a warm-up example to a hard problem, one per problem type',
+  problemSource: 'Selected from Serway & Jewett 9e, Chapter 31, from a warm-up example to a hard problem, one per problem type, plus the worked examples of the lecture notes ("Finale kadar")',
   problemBook: 'Serway 31',
   pfx: '31.',
   equations: {

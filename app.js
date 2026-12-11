@@ -44,12 +44,13 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(k)
    @@E:21.2@@   numbered display equation
    @@e:21.2@@   clickable "Eq. (21.2)"   (other course: @@e:p221:1.5@@)
    @@k:21.2@@   source badge "Book Eq. 21.2" (clickable)
-   @@n:4@@      source badge "Notes p.4"
+   @@n:4@@      source badge "Notes p.4"  ("Phys 201 genel not")
+   @@f:4@@      source badge "Final notes p.4"  ("Finale kadar" notes, Ch. 29–30 and Maxwell)
    @@s:685@@    "Book p.685"                                  */
 function plab(ch, p) { return p.label || (ch.pfx + p.n); }
 function ptitle(ch, p) { return p.title || (p.label ? p.label : 'Problem ' + ch.pfx + p.n); }
 function fmt(html, course) {
-  return html.replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
+  return html.replace(/@@([EekKnsf]):([^@]+)@@/g, (m, t, arg) => {
     let c = course, n = arg;
     if (/^[a-z]\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
     const q = EQ[c] && EQ[c][n];
@@ -61,6 +62,7 @@ function fmt(html, course) {
     if (t === 'k') return '<a class="src book eqref" role="button" tabindex="0" data-c="' + c + '" data-n="' + esc(n) + '">Book Eq. ' + esc(n) + '</a>';
     if (t === 'K') return '<span class="src book">Book: ' + esc(n) + '</span>';
     if (t === 'n') return '<span class="src note">Notes p.' + esc(n) + '</span>';
+    if (t === 'f') return '<span class="src note">Final notes p.' + esc(n) + '</span>';
     if (t === 's') return '<span class="src book">Book p.' + esc(n) + '</span>';
     return m;
   });
@@ -68,7 +70,7 @@ function fmt(html, course) {
 
 /* Plain-text copy of a problem (statement, solution, references) for the AI tutor. */
 function aiText(html, course) {
-  return String(html).replace(/@@([EekKns]):([^@]+)@@/g, (m, t, arg) => {
+  return String(html).replace(/@@([EekKnsf]):([^@]+)@@/g, (m, t, arg) => {
     let c = course, n = arg;
     if (/^[a-z]\d+:/.test(arg)) { c = arg.split(':')[0]; n = arg.split(':')[1]; }
     const q = EQ[c] && EQ[c][n];
@@ -79,6 +81,7 @@ function aiText(html, course) {
     if (t === 'k') return '[Book Eq. ' + n + name + ':' + tex + ']';
     if (t === 'K') return '[Book: ' + n + ']';
     if (t === 'n') return '[Lecture notes p.' + n + ']';
+    if (t === 'f') return '[Lecture notes "Finale kadar" p.' + n + ']';
     if (t === 's') return '[Book p.' + n + ']';
     return m;
   }).replace(/<div class="step">/g, '\n- ').replace(/<div class="ans">/g, '\nFinal answer: ').replace(/<p class="meth">/g, '\n')
@@ -89,7 +92,7 @@ function aiText(html, course) {
 function tutorText(ch, p) {
   const c = COURSES[ch.course];
   return 'Course: ' + c.code + ' ' + c.name + '\nChapter ' + ch.id + ': ' + ch.title +
-    '\nProblem: ' + ptitle(ch, p) + ' (' + ch.problemBook + ', ' + p.sec + (p.level ? ', level: ' + p.level : '') + (p.topic ? ', topic: ' + p.topic : '') + ')' +
+    '\nProblem: ' + ptitle(ch, p) + ' (' + (p.book || ch.problemBook) + ', ' + p.sec + (p.level ? ', level: ' + p.level : '') + (p.topic ? ', topic: ' + p.topic : '') + ')' +
     '\n\nPROBLEM STATEMENT:\n' + aiText(p.q, ch.course) + (p.fig ? '\n(The problem has a figure that you cannot see; ask the student to describe it if it matters.)' : '') +
     '\n\nSTEP-BY-STEP SOLUTION SHOWN ON THE SITE:\n' + aiText(p.sol, ch.course) +
     '\n\nOTHER PROBLEMS IN THIS CHAPTER: ' + ch.problems.filter(x => x !== p).map(x => ptitle(ch, x) + (x.topic ? ' (' + x.topic + ')' : '')).join('; ') +
@@ -196,7 +199,7 @@ function viewProblem(ch, n) {
   document.title = ptitle(ch, p);
   const link = q => q ? '#' + ch.course + '-' + ch.id + '-q' + q.n : '';
   app.innerHTML =
-    '<div class="qbar"><span class="tag">' + esc(ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
+    '<div class="qbar"><span class="tag">' + esc(p.book || ch.problemBook) + ' · ' + esc(p.sec) + (p.level ? ' · ' + esc(p.level) : '') + '</span><span>' +
       (prev ? '<a class="btn" href="' + link(prev) + '">‹ ' + esc(plab(ch, prev)) + '</a> ' : '') +
       (next ? '<a class="btn" href="' + link(next) + '">' + esc(plab(ch, next)) + ' ›</a>' : '') + '</span></div>' +
     '<div class="inkfit"><div class="sheet" id="sheet">' +

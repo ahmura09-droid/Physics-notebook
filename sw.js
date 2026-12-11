@@ -1,5 +1,5 @@
 /* Offline support: precache every file of the site; cache Google Fonts at first use. Regenerate the list when files change. */
-const CACHE = 'pn-935a0b923b';
+const CACHE = 'pn-6aca2d4b29';
 const FILES = [
   './',
   './app.css',
@@ -48,6 +48,14 @@ const FILES = [
   './content/p221-6.js',
   './content/p221-7-q.js',
   './content/p221-7.js',
+  './figs/p201/N-LC.jpg',
+  './figs/p201/N-capacitor.jpg',
+  './figs/p201/N-circRC.jpg',
+  './figs/p201/N-coax.jpg',
+  './figs/p201/N-rodbattery.jpg',
+  './figs/p201/N-solenoidE.jpg',
+  './figs/p201/N-toroid.jpg',
+  './figs/p201/N-twowires.jpg',
   './figs/p201/S23-12.jpg',
   './figs/p201/S23-16.jpg',
   './figs/p201/S23-19.jpg',

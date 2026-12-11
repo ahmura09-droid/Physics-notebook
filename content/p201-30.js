@@ -1,12 +1,12 @@
 /* PHYS 201 · Chapter 30. Theory: Young & Freedman 15e, Ch. 30 (pp. 988–1009). Problems: Serway & Jewett 9e, Ch. 32.
-   Solution sources: the notes ("Phys 201 genel not") end at Ch. 29, so solutions cite the Book, plus Notes pages for the tools reused from earlier chapters. */
+   Solution sources: lecture notes "Finale kadar" pp. 12–21 (Final notes), then Young (Book). */
 (function () {
 const R = String.raw;
 window.__p201_30 = {
   course: 'p201', id: '30',
   title: 'Inductance',
   source: 'Theory: Young & Freedman, University Physics 15e, Chapter 30 (pp. 988–1009). Problems: Serway & Jewett 9e, Chapter 32 "Inductance".',
-  problemSource: 'Selected from Serway & Jewett 9e, Chapter 32, from a warm-up example to a hard problem, one per problem type. The notes stop at Chapter 29, so these solutions use the book method.',
+  problemSource: 'Selected from Serway & Jewett 9e, Chapter 32, from a warm-up example to a hard problem, one per problem type. Solutions follow the lecture notes ("Finale kadar"), then the book. The worked examples of the notes are added at the end.',
   problemBook: 'Serway 32',
   pfx: '32.',
   equations: {
