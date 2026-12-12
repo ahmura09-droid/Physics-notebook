@@ -31,7 +31,7 @@ X('3.1', 19, 'Why these statements are false', R`Why are these statements false?
 (b) $\mathbf V$ orthogonal to $\mathbf W$ and $\mathbf W$ orthogonal to $\mathbf Z$ makes $\mathbf V$ orthogonal to $\mathbf Z$.`,
 R`(a) If $\mathbf V$ and $\mathbf W$ are lines in $\mathbf R^3$, $\mathbf V^\perp$ and $\mathbf W^\perp$ are intersecting planes. &nbsp; (b) $\mathbf V$.`, 446);
 X('3.1', 21, 'A plane as nullspace and row space', R`Let $\mathbf P$ be the plane in $\mathbf R^2$ with equation $x + 2y - z = 0$. Find a vector perpendicular to $\mathbf P$. What matrix has the plane $\mathbf P$ as its nullspace, and what matrix has $\mathbf P$ as its row space?<br><small>(The book prints $\mathbf R^2$; the plane lives in $\mathbf R^3$.)</small>`,
-R`$(1, 2, -1)$ is perpendicular to $\mathbf P$. $A = \begin{bmatrix} 1 & 1 & 3\\ 0 & 1 & 2 \end{bmatrix}$ has $\boldsymbol N(A) = \mathbf P$; $B = [1\ \ 2\ \ -1]$ has row space $= \mathbf P$.`, 446);
+R`$(1, 2, -1)$ is perpendicular to $\mathbf P$. $A = \begin{bmatrix} 1 & 1 & 3\\ 0 & 1 & 2 \end{bmatrix}$ has $\mathbf N(A) = \mathbf P$; $B = [1\ \ 2\ \ -1]$ has row space $= \mathbf P$.`, 446);
 X('3.1', 22, 'Basis for S⊥', R`Let $\mathbf S$ be the subspace of $\mathbf R^4$ containing all vectors with $x_1 + x_2 + x_3 + x_4 = 0$. Find a basis for the space $\mathbf S^\perp$, containing all vectors orthogonal to $\mathbf S$.`);
 X('3.1', 45, 'Columns of A⁻¹ and rows of A', R`Suppose an $n$ by $n$ matrix is invertible: $AA^{-1} = I$. Then the first column of $A^{-1}$ is orthogonal to the space spanned by which rows of $A$?`,
 R`Column 1 of $A^{-1}$ is orthogonal to the space spanned by the 2nd, …, $n$th rows of $A$.`, 447);

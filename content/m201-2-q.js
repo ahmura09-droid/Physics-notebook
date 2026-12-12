@@ -28,7 +28,7 @@ X('2.1', 2, 'Which subsets of R³ are subspaces?', R`Which of the following subs
 (e) The plane of vectors $(b_1, b_2, b_3)$ that satisfy $b_3 - b_2 + 3b_1 = 0$.`);
 X('2.1', 3, 'Column space and nullspace', R`Describe the column space and the nullspace of the matrices
 $$A = \begin{bmatrix} 1 & -1\\ 0 & 0 \end{bmatrix}\quad\text{and}\quad B = \begin{bmatrix} 0 & 0 & 3\\ 1 & 2 & 3 \end{bmatrix}\quad\text{and}\quad C = \begin{bmatrix} 0 & 0 & 0\\ 0 & 0 & 0 \end{bmatrix}.$$`,
-R`$\boldsymbol C(A)$ is the $x$-axis; $\boldsymbol N(A)$ is the line through $(1, 1)$; $\boldsymbol C(B)$ is $\mathbf R^2$; $\boldsymbol N(B)$ is the line through $(-2, 1, 0)$; $\boldsymbol C(C)$ is the point $(0, 0)$ in $\mathbf R^2$; the nullspace $\boldsymbol N(C)$ is $\mathbf R^3$.`, 436);
+R`$\mathbf C(A)$ is the $x$-axis; $\mathbf N(A)$ is the line through $(1, 1)$; $\mathbf C(B)$ is $\mathbf R^2$; $\mathbf N(B)$ is the line through $(-2, 1, 0)$; $\mathbf C(C)$ is the point $(0, 0)$ in $\mathbf R^2$; the nullspace $\mathbf N(C)$ is $\mathbf R^3$.`, 436);
 X('2.1', 5, 'The eight rules of a vector space', R`Addition and scalar multiplication are required to satisfy these eight rules:<br>
 1. $x + y = y + x$. &nbsp; 2. $x + (y + z) = (x + y) + z$.<br>
 3. There is a unique "zero vector" such that $x + 0 = x$ for all $x$.<br>
@@ -80,13 +80,13 @@ X('2.1', 24, 'Which b give a solution?', R`For which vectors $(b_1, b_2, b_3)$ d
 $$\begin{bmatrix} 1 & 1 & 1\\ 0 & 1 & 1\\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} x_1\\ x_2\\ x_3 \end{bmatrix} = \begin{bmatrix} b_1\\ b_2\\ b_3 \end{bmatrix}\quad\text{and}\quad \begin{bmatrix} 1 & 1 & 1\\ 0 & 1 & 1\\ 0 & 0 & 0 \end{bmatrix}\begin{bmatrix} x_1\\ x_2\\ x_3 \end{bmatrix} = \begin{bmatrix} b_1\\ b_2\\ b_3 \end{bmatrix}.$$`);
 X('2.1', 26, 'Column space of AB', R`The columns of $AB$ are combinations of the columns of $A$. This means: <i>The column space of $AB$ is contained in (possibly equal to) the column space of $A$.</i> Give an example where the column spaces of $A$ and $AB$ are not equal.`);
 X('2.1', 28, 'True or false: column spaces', R`True or false (with a counterexample if false)?<br>
-(a) The vectors $b$ that are not in the column space $\boldsymbol C(A)$ form a subspace.<br>
-(b) If $\boldsymbol C(A)$ contains only the zero vector, then $A$ is the zero matrix.<br>
+(a) The vectors $b$ that are not in the column space $\mathbf C(A)$ form a subspace.<br>
+(b) If $\mathbf C(A)$ contains only the zero vector, then $A$ is the zero matrix.<br>
 (c) The column space of $2A$ equals the column space of $A$.<br>
 (d) The column space of $A - I$ equals the column space of $A$.`);
 X('2.1', 29, 'Constructing column spaces', R`Construct a 3 by 3 matrix whose column space contains $(1, 1, 0)$ and $(1, 0, 1)$ but not $(1, 1, 1)$. Construct a 3 by 3 matrix whose column space is only a line.`,
 R`$A = \begin{bmatrix} 1 & 1 & 0\\ 1 & 0 & 0\\ 0 & 1 & 0 \end{bmatrix}$ or $\begin{bmatrix} 1 & 1 & 2\\ 1 & 0 & 1\\ 0 & 1 & 1 \end{bmatrix}$; $\ A = \begin{bmatrix} 1 & 2 & 0\\ 2 & 4 & 0\\ 3 & 6 & 0 \end{bmatrix}$ (columns on 1 line).`, 437);
-X('2.1', 30, 'Solvable for every b', R`If the 9 by 12 system $Ax = b$ is solvable for every $b$, then $\boldsymbol C(A) = \underline{\qquad}$.`);
+X('2.1', 30, 'Solvable for every b', R`If the 9 by 12 system $Ax = b$ is solvable for every $b$, then $\mathbf C(A) = \underline{\qquad}$.`);
 X('2.1', 31, 'R² is not a subspace of R³', R`Why isn't $\mathbf R^2$ a subspace of $\mathbf R^3$?`,
 R`$\mathbf R^2$ contains vectors with <i>two</i> components; they don't belong to $\mathbf R^3$.`, 437);
 
@@ -204,13 +204,13 @@ R`(a) $\begin{bmatrix} 1 & 0 & 0\\ 0 & 0 & 0\\ 0 & 0 & 0 \end{bmatrix}, \begin{b
 /* ---------- Problem Set 2.4 (book p. 124) ---------- */
 X('2.4', 3, 'The four subspaces of A and U', R`Find the dimension and a basis for the four fundamental subspaces for
 $$A = \begin{bmatrix} 1 & 2 & 0 & 1\\ 0 & 1 & 1 & 0\\ 1 & 2 & 0 & 1 \end{bmatrix}\quad\text{and}\quad U = \begin{bmatrix} 1 & 2 & 0 & 1\\ 0 & 1 & 1 & 0\\ 0 & 0 & 0 & 0 \end{bmatrix}.$$`,
-R`$\boldsymbol C(A)$: $r = 2$, $(1, 0, 1)$ $(0, 1, 0)$; &nbsp; $\boldsymbol N(A)$: $n - r = 2$, $(2, -1, 1, 0)$, $(-1, 0, 0, 1)$;<br>
-$\boldsymbol C(A^{\mathrm T})$: $r = 2$, $(1, 2, 0, 1)$, $(0, 1, 1, 0)$; &nbsp; $\boldsymbol N(A^{\mathrm T})$: $m - r = 1$, $(-1, 0, 1)$;<br>
-$\boldsymbol C(U)$: $(1, 0, 0)$, $(0, 1, 0)$; &nbsp; $\boldsymbol N(U)$: $(2, -1, 1, 0)$, $(-1, 0, 0, 0)$;<br>
-$\boldsymbol C(U^{\mathrm T})$: $(1, 2, 0, 1)$, $(0, 1, 1, 0)$; &nbsp; $\boldsymbol N(A^{\mathrm T})$: $(0, 0, 1)$.<br>
-<small>(As printed in the key: the last item means $\boldsymbol N(U^{\mathrm T})$, and the second $\boldsymbol N(U)$ vector is printed as $(-1, 0, 0, 0)$.)</small>`, 442);
+R`$\mathbf C(A)$: $r = 2$, $(1, 0, 1)$ $(0, 1, 0)$; &nbsp; $\mathbf N(A)$: $n - r = 2$, $(2, -1, 1, 0)$, $(-1, 0, 0, 1)$;<br>
+$\mathbf C(A^{\mathrm T})$: $r = 2$, $(1, 2, 0, 1)$, $(0, 1, 1, 0)$; &nbsp; $\mathbf N(A^{\mathrm T})$: $m - r = 1$, $(-1, 0, 1)$;<br>
+$\mathbf C(U)$: $(1, 0, 0)$, $(0, 1, 0)$; &nbsp; $\mathbf N(U)$: $(2, -1, 1, 0)$, $(-1, 0, 0, 0)$;<br>
+$\mathbf C(U^{\mathrm T})$: $(1, 2, 0, 1)$, $(0, 1, 1, 0)$; &nbsp; $\mathbf N(A^{\mathrm T})$: $(0, 0, 1)$.<br>
+<small>(As printed in the key: the last item means $\mathbf N(U^{\mathrm T})$, and the second $\mathbf N(U)$ vector is printed as $(-1, 0, 0, 0)$.)</small>`, 442);
 X('2.4', 5, 'AB = 0', R`If the product $AB$ is the zero matrix, $AB = 0$, show that the column space of $B$ is contained in the nullspace of $A$. (Also the row space of $A$ is in the left nullspace of $B$, since each row of $A$ multiplies $B$ to give a zero row.)`,
-R`$A$ times every column of $B$ is zero, so $\boldsymbol C(B)$ is contained in the nullspace $\boldsymbol N(A)$.`, 442);
+R`$A$ times every column of $B$ is zero, so $\mathbf C(B)$ is contained in the nullspace $\mathbf N(A)$.`, 442);
 X('2.4', 8, 'Only solution x = 0', R`Suppose the only solution to $Ax = 0$ ($m$ equations in $n$ unknowns) is $x = 0$. What is the rank and why? The columns of $A$ are linearly $\underline{\quad}$.`);
 X('2.4', 12, 'Rank one: A = uvᵀ', R`Find the rank of $A$ and write the matrix as $A = uv^{\mathrm T}$:
 $$A = \begin{bmatrix} 1 & 0 & 0 & 3\\ 0 & 0 & 0 & 0\\ 2 & 0 & 0 & 6 \end{bmatrix}\quad\text{and}\quad A = \begin{bmatrix} 2 & -2\\ 6 & -6 \end{bmatrix}.$$`);
