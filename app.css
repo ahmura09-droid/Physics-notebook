@@ -225,3 +225,4 @@ body.focus.has-tools .tools{top:50%}
 }
 @media print{.tutor{display:none}}
 .psec{font-size:17px;color:var(--muted);margin:24px 0 10px}
+.tools .zl{display:block;text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:2px 0}.tools .tb:disabled{opacity:.35}

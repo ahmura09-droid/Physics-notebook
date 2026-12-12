@@ -404,6 +404,8 @@ function toggleFull() {
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
 const LAYOUT_W = 780;   // fixed layout width (CSS px) of pages you can write on
+const ZMIN = 0.5;       // user zoom: 1 = page fills the width; smaller shows the page smaller (notes scale with it)
+let ZOOM = Math.min(1, Math.max(ZMIN, +(localStorage.getItem('inkzoom') || 1) || 1));
 function Pad(sheet, area, cv, pid) {
   // Low-latency canvas: it covers only the visible screen (not the whole page), so each frame is cheap.
   // (No 'desynchronized' mode: on Android Chrome it went blank in full screen and was slower as an installed app.)
@@ -437,8 +439,9 @@ function Pad(sheet, area, cv, pid) {
       area.style.height = (state.h * ls) + 'px';
       area.style.backgroundSize = (39 * ls) + 'px ' + (39 * ls) + 'px';
     }
-    k = avail / LAYOUT_W;
-    sheet.style.transform = 'scale(' + k + ')';
+    k = avail / LAYOUT_W * ZOOM;
+    const off = Math.max(0, (avail - LAYOUT_W * k) / 2);   // centre the smaller page
+    sheet.style.transform = (off ? 'translateX(' + off.toFixed(1) + 'px) ' : '') + 'scale(' + k + ')';
     const hh = Math.ceil(sheet.offsetHeight * k) + 'px';
     if (fit.style.height !== hh) fit.style.height = hh;
     scale = ls * k;                  // screen pixels per stroke unit
@@ -641,7 +644,52 @@ function Pad(sheet, area, cv, pid) {
     if (b.dataset.act === 'undo') doUndo();
     if (b.dataset.act === 'redo') doRedo();
     if (b.dataset.act === 'clear' && state.strokes.length) askClear();
+    if (b.dataset.act === 'zout') setZoom(ZOOM - 0.1);
+    if (b.dataset.act === 'zin') setZoom(ZOOM + 0.1);
   }
+  // Zoom keeps the notes in place: strokes are stored in page units, so they scale together with the page.
+  function setZoom(z, cx, cy) {
+    z = Math.round(Math.min(1, Math.max(ZMIN, z)) * 100) / 100;
+    if (z === ZOOM) { showZoom(); return; }
+    if (cy === undefined) { cx = vw / 2; cy = vh / 2; }
+    origin();
+    const py = (cy - oy) / scale;              // page point under the focus, kept under it after zooming
+    ZOOM = z; try { localStorage.setItem('inkzoom', String(z)); } catch (e) {}
+    resize(); origin();
+    const ny = oy + py * scale;
+    if (Math.abs(ny - cy) > 1) window.scrollBy(0, ny - cy);
+    redraw(); showZoom();
+  }
+  function showZoom() {
+    const l = tools.querySelector('.zl'); if (l) l.textContent = Math.round(ZOOM * 100) + '%';
+    const o = tools.querySelector('[data-act=zout]'), i = tools.querySelector('[data-act=zin]');
+    if (o) o.disabled = ZOOM <= ZMIN; if (i) i.disabled = ZOOM >= 1;
+  }
+  showZoom();
+  // Two-finger pinch on the page: when the browser is not zoomed in, pinching in makes the page smaller
+  // (the browser itself cannot zoom out below the page width); spreading brings it back up to 100%.
+  let pinch = null, pinchRaf = 0;
+  function tdist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  function onTouchStart(e) {
+    if (e.touches.length === 2) {
+      const vs = window.visualViewport ? window.visualViewport.scale : 1;
+      pinch = vs > 1.01 ? null : { d0: tdist(e.touches) || 1, z0: ZOOM };
+    } else if (e.touches.length > 2) pinch = null;
+  }
+  function onTouchMove(e) {
+    if (!pinch || e.touches.length !== 2) return;
+    const r = tdist(e.touches) / pinch.d0;
+    if (pinch.z0 >= 1 && r > 1 && ZOOM >= 1) return;   // spreading at 100%: leave it to the browser's own zoom
+    e.preventDefault();
+    const z = pinch.z0 * r;
+    const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    if (!pinchRaf) pinchRaf = requestAnimationFrame(() => { pinchRaf = 0; if (!dead) setZoom(z, cx, cy); });
+  }
+  function onTouchEnd(e) { if (e.touches.length < 2) pinch = null; }
+  host.addEventListener('touchstart', onTouchStart, { passive: true });
+  host.addEventListener('touchmove', onTouchMove, { passive: false });
+  host.addEventListener('touchend', onTouchEnd, { passive: true });
+  host.addEventListener('touchcancel', onTouchEnd, { passive: true });
   function askClear() {
     const box = document.createElement('div'); box.className = 'confirm';
     box.innerHTML = '<div class="confirmcard" role="alertdialog" aria-label="Clear all notes?"><p><b>Delete all notes on this page?</b></p><p>You can still bring them back with Undo.</p><div class="confirmbtns"><button class="btn" data-a="no">No</button><button class="btn danger" data-a="yes">Yes, delete</button></div></div>';
@@ -686,7 +734,7 @@ function Pad(sheet, area, cv, pid) {
     }
   });
   return { destroy() {
-    dead = true; window.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('selectstart', onSel, true); window.removeEventListener('pointermove', onWinPen, true); window.removeEventListener('pointerdown', onWinPen, true); host.classList.remove('inkerase'); cv.remove(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools);
+    dead = true; window.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('selectstart', onSel, true); window.removeEventListener('pointermove', onWinPen, true); window.removeEventListener('pointerdown', onWinPen, true); host.classList.remove('inkerase'); cv.remove(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ro.disconnect(); window.removeEventListener('typeset', resize); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', resize); if (RAW) host.removeEventListener('pointerrawupdate', ink); tools.removeEventListener('click', onTools); host.removeEventListener('touchstart', onTouchStart); host.removeEventListener('touchmove', onTouchMove); host.removeEventListener('touchend', onTouchEnd); host.removeEventListener('touchcancel', onTouchEnd);
     tools.hidden = true; document.body.classList.remove('has-tools');
     if (saveTimer) { clearTimeout(saveTimer); cloudSave(pid, localT, encode(state)); }
   } };
